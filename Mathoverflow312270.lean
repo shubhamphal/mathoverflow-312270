@@ -612,8 +612,8 @@ private lemma i2 {v : E 6} (q : o v = 1) :
     exact abs_le.2 ⟨by nlinarith only [hi], by nlinarith only [hi]⟩)
    have t : (19 / 96 : ℝ) ^ 5 ≤ spline5 ((8 : ℝ) • Q v) := by
     change _ ≤ ∏ i : Fin 5, bSpline4 (8 * Q v i)
-    simpa [div_pow] using Finset.prod_le_prod (s := Finset.univ) (fun _ _ => by norm_num) fun i _ =>
-      e i
+    simpa [div_pow] using Finset.prod_le_prod₀ (s := Finset.univ) (fun _ _ => by norm_num)
+      fun i _ => e i
    have n : 9 / 10 ≤ |v 5| := not_lt.1 fun h => by
     nlinarith only [h, f', a7 v, q, db v, sq_abs (v 5), s1w (v 5)]
    have hm := mul_le_mul n t (by norm_num) (s1w (v 5))
