@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow312270.mathoverflow_312270",
+    "Mathoverflow312270.exists_nonapproximable_contact_of_ge_nine",
+    "Mathoverflow312270.locallySmoothContactApproximable_of_target_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,1181 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false,pdfauthor={Shubham Milind Phal and Gemini (Google DeepMind)},pdftitle={Failure of Local Smooth Approximation for Continuously Differentiable Contact Mappings}]{hyperref}
+
+\allowdisplaybreaks
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\begin{document}
+
+\title[Failure of Local Smooth Approximation for $C^1$ Contact Mappings]{Failure of Local Smooth Approximation for Continuously Differentiable Contact Mappings}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 53D10; Secondary 53C17, 57R45, 58C25, 55Q25.}
+\keywords{Contact mappings, Legendrian mappings, Heisenberg group, smooth approximation, cardinal B-spline refinement, Sard theorem, quaternionic Hopf fibration, Hopf invariant, Whitehead product.}
+
+\begin{abstract}
+Equip $\mathbb{R}^{2n+1}$ with coordinates $(x_1, \dots, x_n, y_1, \dots, y_n, z)$ and the standard contact $1$-form $\alpha = dz - \sum_{i=1}^n y_i\,dx_i$ of the $n$-th Heisenberg group $\mathbb{H}^n$. A continuously differentiable mapping $f : \mathbb{R}^k \to \mathbb{R}^{2n+1}$ is called a contact mapping if $f^*\alpha = 0$ everywhere. Resolving a question posed by Piotr Hajlasz in October 2018 (and edited in March 2019), we construct a $C^1$ contact mapping $f : \mathbb{R}^9 \to \mathbb{R}^{11}$ (so $n = 5$ and $k = 9$) that is not locally uniformly approximable by $C^\infty$ contact mappings; in fact, there exists a point $p_0 \in \mathbb{R}^9$ admitting no open neighborhood on which $f$ is a uniform limit of $C^\infty$ contact mappings. Coordinate projection immediately extends the phenomenon to every source dimension $k \ge 9$ with target $\mathbb{R}^{11}$, whereas in the degenerate target dimension $n = 0$ every $C^1$ contact mapping $\mathbb{R}^k \to \mathbb{R}$ is constant and hence trivially smoothly contact-approximable. The construction combines the iterated two-scale refinement identity of the degree-$4$ cardinal B-spline on $\mathbb{R}^5$, exact $1$-jet gauge contactomorphisms glued across a vertically replicated stack of punctured Legendrian pillows via an $\ell^{32}$ collar gauge, and a Cantor-set iteration driven by the smoothed suspension $S h_{\mathbb{H}} : S^8 \to S^5$ of the quaternionic Hopf map $h_{\mathbb{H}} : S^7 \to S^4$. Smooth Morse--Sard omission for the rank-at-most-$5$ front projection reduces local smooth contact approximability near $p_0$ to a smooth extension $F : \mathbb{R}^9 \to S^5$ restricting to $S h_{\mathbb{H}}$ on $S^8$. Finally, a self-contained Cech--de Rham Hopf invariant on $S^7$, generic quadratic perturbation, and a generalized Whitehead-product Stokes evaluation show that any such extension would express $H(h_{\mathbb{H}}) = 1$ as a finite sum of local transverse double-point contributions equal to $\pm 2$, a contradiction.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{The smooth approximation problem for contact mappings}
+
+For each integer $n \ge 0$, identify $\mathbb{R}^{2n+1}$ with $\mathbb{R}^n \times \mathbb{R}^n \times \mathbb{R}$, writing a point as $(x, y, z)$ with $x = (x_1, \dots, x_n) \in \mathbb{R}^n$, $y = (y_1, \dots, y_n) \in \mathbb{R}^n$, and $z \in \mathbb{R}$, and equip $\mathbb{R}^{2n+1}$ with the standard contact $1$-form
+\[
+\alpha = dz - \sum_{i=1}^n y_i\,dx_i.
+\]
+
+This is the canonical horizontal contact form on the $n$-th Heisenberg group $\mathbb{H}^n$, whose kernel $H = \ker \alpha \subset T\mathbb{R}^{2n+1}$ defines the standard completely non-integrable $2n$-plane distribution with symplectic curvature $d\alpha = \sum_{i=1}^n dx_i \wedge dy_i$ on $H$~\cite{ref3,ref7}.
+
+\begin{definition}[Contact mapping and local smooth contact approximability] % Definition 1.1
+Let $n, k \ge 0$ be integers and let $U \subseteq \mathbb{R}^k$ be an open set. A mapping $f = (x, y, z) : U \to \mathbb{R}^n \times \mathbb{R}^n \times \mathbb{R}$ is a \emph{contact mapping at} $p \in U$ if, for every tangent vector $v \in \mathbb{R}^k$,
+\[
+Dz(p)[v] = \sum_{i=1}^n y_i(p)\,Dx_i(p)[v],
+\]
+where $Dg(p)$ denotes the Frechet derivative of $g$ at $p$ (taken to be $0$ if $g$ is not Frechet differentiable at $p$). When $f$ is of class $C^1$ on $U$, this condition is the Pfaffian equation $f^*\alpha = 0$ on $U$, equivalently $Df(p)(\mathbb{R}^k) \subseteq \ker \alpha_{f(p)}$ for all $p \in U$. A mapping $f : \mathbb{R}^k \to \mathbb{R}^{2n+1}$ is \emph{locally uniformly approximable by smooth contact mappings} if for every $p \in \mathbb{R}^k$ there exists an open set $U \subseteq \mathbb{R}^k$ containing $p$ such that for every $\varepsilon > 0$ there is a mapping $g \in C^\infty(U, \mathbb{R}^{2n+1})$ satisfying the contact condition at every $q \in U$ and
+\[
+\sup_{q \in U} \|f(q) - g(q)\|_\infty < \varepsilon,
+\]
+where $\|(x, y, z)\|_\infty = \max\{\|x\|_\infty, \|y\|_\infty, |z|\}$ denotes the supremum norm on $\mathbb{R}^n \times \mathbb{R}^n \times \mathbb{R}$ (and, by norm equivalence on $\mathbb{R}^{2n+1}$, the condition is independent of the choice of norm).
+\end{definition}
+
+For any mapping $f \in C^2(U, \mathbb{R}^{2n+1})$ satisfying $f^*\alpha = 0$, the equality of mixed second partial derivatives yields $f^*(d\alpha) = d(f^*\alpha) = 0$, so the image $Df(p)(\mathbb{R}^k)$ is an isotropic subspace of $(\ker \alpha_{f(p)}, d\alpha)$ and therefore has dimension at most $n$~\cite{ref1,ref7}. For mappings of class $C^1$ (or Lipschitz with respect to the Carnot--Caratheodory metric of $\mathbb{H}^n$), the weak identity $f^*(d\alpha) = 0$ and the almost-everywhere isotropic rank bound $\mathrm{rank}\,Df \le n$ persist, yet nontrivial high-dimensional mappings emerge once $k > n$: while $C^1$ contact immersions exist only for $k \le n$ (and for $k \le n$ smooth Legendrian approximation falls within Gromov's $h$-principle for Legendrian immersions and isotropic mappings~\cite{ref3,ref7}), singular $C^1$ and Lipschitz contact mappings from $\mathbb{R}^k$ into $\mathbb{H}^n$ with $k > n$ exhibit rich homotopy-theoretic rigidity~\cite{ref1,ref8,ref10,ref14}. In particular, Hajlasz, Schikorra, and Tyson~\cite{ref10}, Wenger and Young~\cite{ref14}, and Hajlasz~\cite{ref8} established nontrivial Lipschitz homotopy groups $\pi_k^{\mathrm{Lip}}(\mathbb{H}^n)$ in supercritical dimensions using Kaufman-type Cantor-set constructions~\cite{ref12} and Hopf invariants~\cite{ref11,ref16}. In the unconstrained Euclidean setting (without a contact form), Goldstein and Hajlasz~\cite{ref4} constructed $C^1$ mappings $f : \mathbb{R}^5 \to \mathbb{R}^5$ with $\mathrm{rank}\,Df \le 3$ (and higher-dimensional analogues, including $\mathbb{R}^9 \to \mathbb{R}^9$ with $\mathrm{rank}\,Df \le 5$) that cannot be uniformly approximated by $C^2$ mappings satisfying the same rank bound; see also Goldstein, Hajlasz, and Pankka~\cite{ref6} for topologically nontrivial counterexamples to Sard's theorem and Goldstein and Hajlasz~\cite{ref5} for the contrasting rank-$1$ regime.
+
+Two months after~\cite{ref4}, Piotr Hajlasz~\cite{ref9} (MathOverflow question 312270, asked October 8, 2018 and edited March 9, 2019) posed two questions on uniform approximation of $C^1$ contact mappings $f : \mathbb{R}^k \to \mathbb{R}^{2n+1}$ by smooth contact mappings: first, whether smooth contact approximation holds for $C^1$ contact mappings $f : \mathbb{R}^2 \to \mathbb{R}^3$ ($n = 1$, $k = 2$); and second, whether every $C^1$ contact mapping $f : \mathbb{R}^k \to \mathbb{R}^{2n+1}$ can be approximated locally in the supremum norm by $C^\infty$ contact mappings, remarking that a negative answer in high dimensions was expected. Unlike the Euclidean rank-at-most-$m$ setting of~\cite{ref4}, where any affine contraction and translation preserves the rank constraint and any $m$-dimensional polyhedral skeleton embeds directly in $\mathbb{R}^k$, the contact form $\alpha = dz - \sum_{i=1}^n y_i\,dx_i$ imposes two intertwined obstructions to self-similar iteration:
+\begin{enumerate}
+\item Contact rescalings are anisotropic, sending $(x, y, z) \mapsto (a + \lambda x, (\mu/\lambda) y, \mu z)$ with derivative norm scaling as $\max\{\lambda, \mu/\lambda, \mu\}$, so achieving $C^1$ convergence across a Cantor hierarchy while preserving smoothness of the Legendrian slope $y$ requires $\mu = O(\lambda^2)$ together with exact matching of $1$-jets along every collar between successive scales.
+\item In the front space $\mathbb{R}^{n+1}_{x,z}$, a smooth closed $n$-sphere bounding an $(n+1)$-ball has non-zero vertical tangencies where the Legendrian slope $y_i = \partial z / \partial x_i$ blows up; conversely, a two-sheeted Legendrian pillow $z = \pm \Phi(x)$ formed by two $1$-jet graphs meeting along $\{\Phi = 0\}$ has bounded smooth slopes, and decomposing its interior into congruent rescaled copies of itself demands a nonnegative compactly supported function $\Phi \in C^3(\mathbb{R}^n)$ satisfying an exact positive finite two-scale refinement identity $\Phi(x) = \sum_\ell \mu_\ell \Phi(\lambda^{-1}(x - a_\ell))$ with $\mu_\ell \le \frac{1}{2}\lambda^2$.
+\end{enumerate}
+
+\subsection{Statement of main results}
+
+We overcome both obstructions for $n = 5$ and $k = 9$, resolving Question~2 of Hajlasz~\cite{ref9} in the negative.
+
+\begin{theorem}[Main theorem] % Theorem 1.2
+There exists a $C^1$ contact mapping $f : \mathbb{R}^9 \to \mathbb{R}^5 \times \mathbb{R}^5 \times \mathbb{R} \cong \mathbb{R}^{11}$ that is not locally uniformly approximable by $C^\infty$ contact mappings. More precisely, there exists $p_0 \in \mathbb{R}^9$ such that for every open neighborhood $U$ of $p_0$ there is $\varepsilon > 0$ for which no $g \in C^\infty(U, \mathbb{R}^{11})$ satisfies $g^*\alpha = 0$ on $U$ and $\sup_{q \in U} \|f(q) - g(q)\|_\infty < \varepsilon$.
+\end{theorem}
+
+In particular, there exist integers $n, k \ge 0$ (namely $n = 5$ and $k = 9$) and a $C^1$ contact mapping $f : \mathbb{R}^k \to \mathbb{R}^{2n+1}$ that is not locally uniformly approximable by $C^\infty$ contact mappings. Precomposition with linear coordinate projection immediately yields the same result for all source dimensions $k \ge 9$, while at the boundary $n = 0$ the answer is affirmative for all $k \ge 0$.
+
+\begin{corollary}[Higher source dimensions] % Corollary 1.3
+For every integer $k \ge 9$, there exists a $C^1$ contact mapping $f : \mathbb{R}^k \to \mathbb{R}^5 \times \mathbb{R}^5 \times \mathbb{R}$ that is not locally uniformly approximable by $C^\infty$ contact mappings.
+\end{corollary}
+
+\begin{proposition}[Degenerate target $n = 0$] % Proposition 1.4
+For every integer $k \ge 0$, every $C^1$ contact mapping $f : \mathbb{R}^k \to \mathbb{R}^0 \times \mathbb{R}^0 \times \mathbb{R} \cong \mathbb{R}$ is constant and therefore locally uniformly approximable by $C^\infty$ contact mappings.
+\end{proposition}
+
+\subsection{Architecture of the proof}
+
+The proof of Theorem~1.2 has three completely self-contained parts, developed in Sections 2--4 and Sections 5--6.
+
+\textbf{Part I: Self-similar B-spline Legendrian pillow and vertically replicated stack lift (Section~2).} We take $\Phi : \mathbb{R}^5 \to \mathbb{R}$ to be the tensor-product degree-$4$ cardinal B-spline~\cite{ref2},
+\[
+\Phi(x) = \prod_{i=1}^5 B_4(x_i), \qquad B_4(t) = \frac{1}{24} \sum_{j=0}^5 (-1)^j \binom{5}{j} \max(t + \tfrac{5}{2} - j, 0)^4.
+\]
+
+Because $t \mapsto \max(t, 0)^4$ is of class $C^3$, we have $\Phi \in C^3(\mathbb{R}^5)$, $\mathrm{supp}\,\Phi = [-5/2, 5/2]^5$, $\Phi > 0$ on $(-5/2, 5/2)^5$, and $\Phi(0) = (115/192)^5 > 1/16$, so the $1$-jet map $J^1(\pm \Phi)(x) = (x, \pm \nabla \Phi(x), \pm \Phi(x))$ is a $C^2$ contact map whose upper and lower sheets glue smoothly across $\mathbb{R}^5 \setminus (-5/2, 5/2)^5$ to form the \emph{pillow lift} $P : \mathbb{R}^6 \setminus \{0\} \to \mathbb{R}^{11}$,
+\[
+P(v_1, \dots, v_6) = J^1(\mathrm{sgn}^+(v_6)\,\Phi)\left(\frac{8}{\|v\|_2}\,(v_1, \dots, v_5)\right),
+\]
+where $\mathrm{sgn}^+(t) = 1$ for $t \ge 0$ and $-1$ for $t < 0$. Near the equator $\{v_6 = 0\} \subset S^5$, the radial factor $8/\|v\|_2$ pushes $(v_1, \dots, v_5)$ strictly outside $[-5/2, 5/2]^5$, so $\Phi$ and $\nabla \Phi$ vanish in a full neighborhood and $P$ is $C^2$ and contact on $\mathbb{R}^6 \setminus \{0\}$, while its front projection $\pi(x, y, z) = (x, z) \in \mathbb{R}^6$ wraps $S^5$ homeomorphically (in fact, with degree $\pm 1$ and strictly bounding the origin $0 \in \mathbb{R}^6$) onto the pillow hypersurface $\Sigma_\Phi = \{(x, \pm \Phi(x)) : x \in [-5/2, 5/2]^5\}$.
+
+Iterating the two-scale refinement identity $B_4(t) = 2^{-4}\sum_{j=0}^5 \binom{5}{j} B_4(2t + \frac{5}{2} - j)$ exactly $s = 41$ times and replicating every summand vertically $S = 2^{83}$ times gives
+\[
+\Phi(x) = \sum_{\ell=0}^{N-1} \mu_\ell\,\Phi(\lambda^{-1}(x - a_\ell)), \qquad \lambda = 2^{-41}, \quad L = 5(2^{41} - 1) + 1, \quad N = S L^5,
+\]
+with $\|a_\ell\|_\infty \le \frac{5}{2}(1 - \lambda)$ and $0 < \mu_\ell \le S^{-1} = \frac{1}{2}\lambda^2$. Ordering the $N$ terms linearly yields an increasing family of $C^3$ sheets $H_m(x) = -\Phi(x) + 2\sum_{\ell < m} \mu_\ell \Phi(\lambda^{-1}(x - a_\ell))$ ($0 \le m \le N$) interpolating from $H_0 = -\Phi$ to $H_N = +\Phi$, with consecutive sheets differing by $2\mu_\ell \Phi(\lambda^{-1}(x - a_\ell))$ and centered on the mid-sheet $M_\ell(x) = \frac{1}{2}(H_\ell(x) + H_{\ell+1}(x))$. For any differentiable $g : \mathbb{R}^5 \to \mathbb{R}$, the exact \emph{1-jet gauge contactomorphism}
+\[
+\mathcal{G}_{a, \lambda, \mu, g}(x, y, z) = \left(a + \lambda x,\; \frac{\mu}{\lambda}\,y + \nabla g(a + \lambda x),\; \mu z + g(a + \lambda x)\right)
+\]
+pulls $\alpha$ back to $\mu\,\alpha$ and carries $J^1(\pm \Phi)$ to $J^1(g \pm \mu\,\Phi(\lambda^{-1}(\cdot - a)))$. Applying $\mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell}$ to a \emph{standard punctured pillow} $\mathcal{H} : \mathbb{R}^6 \setminus \{0\} \to \mathbb{R}^{11}$ (built using the smooth $\ell^{32}$ gauge $\nu_{32}(u) = (\sum_{i=1}^5 u_i^{32})^{1/32}$ so that $\mathcal{H} = P$ for $\|v\|_2 \le 1/10$ and $\mathcal{H}(v) = J^1(\mathrm{sgn}^+(v_6)\,\Phi)(v_1, \dots, v_5)$ outside a compact subset of $(-3, 3)^5 \times (-1/2, 1/2)$) produces a $C^2$ contact \emph{stack lift} $\mathcal{S} : \mathbb{R}^6 \setminus \{c_0, \dots, c_{N-1}\} \to \mathbb{R}^{11}$ that intertwines $P$ on the outside with $\mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell} \circ P$ on every inner ball $0 < \|v - c_\ell\|_2 \le \lambda/10$.
+
+\textbf{Part II: Smooth Morse--Sard omission, Hopf-suspension Cantor iteration, and extension reduction (Sections 3--4).} We set $K = 2^{35}$ and $\rho = (16 K)^{-1} = 2^{-39}$. Crucially,
+\[
+N = 2^{83}\bigl(5(2^{41} - 1) + 1\bigr)^5 < 2^{83} \cdot (8 \cdot 2^{41})^5 = 2^{303} < 2^{315} = K^9, \qquad \frac{\lambda}{\rho} = \frac{2^{-41}}{2^{-39}} = \frac{1}{4} < 1,
+\]
+because the exponent inequality $2s + 5s < 9(s - 6)$ holds as soon as $2s > 54$, and $s = 41$ leaves ample room for all combinatorial factors. Hence $N$ disjoint balls of radius $2\rho$ pack inside $[-1/8, 1/8]^9 \subset B^9(0, 1/2)$. Composing $\mathcal{S}$ with a multi-punctured interpolation of the smoothed suspension $\Sigma : S^8 \to S^5$ of the quaternionic Hopf map $h_{\mathbb{H}} : S^7 \to S^4$ and ambient ball-alignment diffeomorphisms yields a $C^2$ contact block map $B : \mathbb{R}^9 \setminus \{p_0^*, \dots, p_{N-1}^*\} \to \mathbb{R}^{11}$ that agrees with $P \circ \Sigma$ for $\|q\|_2 \ge 7/8$ and with $\mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell} \circ P \circ \Sigma(\cdot - p_\ell^*)$ on every inner annulus $\frac{4}{5}\rho < \|q - p_\ell^*\|_2 \le \frac{5}{4}\rho$. Iterating $B$ over finite words $w \in \{0, \dots, N-1\}^*$ with uniform geometric gauge derivative control $\mu_\ell \le \frac{1}{2}\lambda^2$ produces a global $C^1$ contact map $f : \mathbb{R}^9 \to \mathbb{R}^{11}$ whose derivative decays as $O(4^{-|w|})$ and vanishes on the residual Cantor set. Near the fixed point $p_0 = (1 - \rho)^{-1} p_0^*$, if a smooth contact map $g$ approximates $f$ closely enough on a deep ball $B^9(p_w, \frac{9}{8}\rho^{|w|})$, then pushing $\pi \circ g$ through an $\varepsilon$-mollified smooth front gauge inverse $\Phi_{w, \varepsilon}$ sends $S^8$ close to $\Sigma_\Phi$ while remaining a smooth map whose differential has rank at most $5$ everywhere (because $g^*\alpha = 0$ implies $\mathrm{rank}\,D(\pi \circ g) \le 5$). By the smooth Morse--Sard theorem~\cite{ref13} (proved in full in Section~3), the image omits a point $v_*$ very close to $0$ inside the pillow $\Sigma_\Phi$; radial projection from $v_*$ and explicit collar clamping yield a smooth map $F \in C^\infty(\mathbb{R}^9, S^5)$ with $F|_{S^8} = \Sigma$.
+
+\textbf{Part III: Cech--de Rham Hopf invariant and mod-2 Whitehead crossing obstruction (Sections 5--6).} Classically, the Freudenthal suspension of $h_{\mathbb{H}}$ is a generator of $\pi_8(S^5) \cong \mathbb{Z}_{24}$ and in particular is non-nullhomotopic because the Whitehead square $[\iota_4, \iota_4] \in \pi_7(S^4)$ has Hopf invariant $2$~\cite{ref11,ref15,ref16}. Rather than invoking the Freudenthal suspension theorem or simplicial/cellular homotopy groups, we give a direct, self-contained differential-topological proof that no $F \in C^\infty(\mathbb{R}^9, S^5)$ restricts to $\Sigma$ on $S^8$, inspired by Pontryagin--Thom framed surgery and Whitehead's integral formula~\cite{ref16}. Writing $F = (g_0, f_6) \in \mathbb{R}^5 \times \mathbb{R}$ after radial clamping on $\{\|q\|_2 \ge 5/8\}$, we perturb $g_0(u, s)$ ($u \in \mathbb{R}^8$, $s \in \mathbb{R}$) by a generic quadratic polynomial $a + s b + s^2 c$ with $\|a\|_2, \|b\|_2, \|c\|_2 < 1/15$ chosen via a Vandermonde--Lagrange Haar-null argument so that along every vertical line $\{u\} \times \mathbb{R}$ the perturbed map $\widetilde{g}(u, s) = g_0(u, s) + a + s b + s^2 c$ has at most two zeros, and every double zero $(u_j, s_{j,1}, s_{j,2})$ with $s_{j,1} < s_{j,2}$ is jointly transverse. Whenever $f_6(u_j, s_{j,1}) > 0 > f_6(u_j, s_{j,2})$, the zeros cannot be separated globally; there are finitely many such double points $u_1, \dots, u_r$ in $\{\|u\|_2 < 5/8\}$, and outside them a smooth partition of unity constructs a separating hypersurface $s = \tau(u)$ (vanishing for $\|u\|_2 \ge 3/4$) on which $\widetilde{g}(u, \tau(u)) \ne 0$, sending $\{s < \tau(u)\}$ zeros to $\{f_6 < 0\}$ and $\{s > \tau(u)\}$ zeros to $\{f_6 > 0\}$. By punctured-ball additivity and homotopy invariance of our radially smeared Cech--de Rham Hopf invariant $H$,
+\[
+1 = H(h_{\mathbb{H}}) = H\bigl(u \mapsto \widetilde{g}(u, \tau(u))\bigr) = \sum_{j=1}^r H\bigl(w \mapsto \widetilde{g}(u_j + \delta w, \tau(u_j + \delta w))\bigr).
+\]
+
+On the other hand, normal-form linearization at each transverse double point $(u_j, s_{j,1}, s_{j,2})$ homotopes $w \mapsto \widetilde{g}(u_j + \delta w, \tau(u_j + \delta w))$ to a generalized Whitehead-product map built from two complementary $4$-dimensional spherical caps joined along a rank-$1$ bridge, whose Hopf invariant we evaluate explicitly by Stokes's theorem, $\mathrm{GL}_5(\mathbb{R})$ path connectedness to $\mathrm{diag}(\pm 1, 1, 1, 1, 1)$, and the spherical cap integral $\int_{\mathbb{R}^4} \mathrm{cap}^*\omega_4 = -1$, obtaining $-2 d_{j,1} d_{j,2} \in \{2, -2\}$. Simultaneously, $\mathrm{Sp}(2)$ transitivity on $S^7$ and an explicit Chern--Simons $3$-form $\beta_{\mathrm{H}}$ satisfying $d\beta_{\mathrm{H}} = h_{\mathbb{H}}^*\omega_4$ yield $H(h_{\mathbb{H}}) = 1$. Thus $1 = 2m$ for an integer $m \in \mathbb{Z}$, a contradiction.
+
+\subsection{Notation and smooth cutoffs}
+
+Throughout the paper, for $x = (x_1, \dots, x_m) \in \mathbb{R}^m$ we write
+\[
+|x|_2^2 = \sum_{i=1}^m x_i^2, \qquad \|x\|_2 = \sqrt{|x|_2^2}, \qquad \|x\|_\infty = \max_{1 \le i \le m} |x_i|,
+\]
+so $\|x\|_\infty \le \|x\|_2 \le \sqrt{m}\,\|x\|_\infty$. On a product $X \times Y$ we use the supremum product norm $\|(u, v)\|_\infty = \max\{\|u\|_\infty, \|v\|_\infty\}$, and for a bounded linear map $T$ we write $\|T\|$ for the corresponding operator norm. Let $\vartheta : \mathbb{R} \to [0, 1]$ denote the standard $C^\infty$ transition function given by $\vartheta(t) = 0$ for $t \le 0$, $\vartheta(t) = 1$ for $t \ge 1$, and
+\[
+\vartheta(t) = \frac{e^{-1/t}}{e^{-1/t} + e^{-1/(1-t)}} \qquad (0 < t < 1).
+\]
+
+For any real numbers $a < b$, define the smooth step $\sigma_{a,b} \in C^\infty(\mathbb{R}, [0, 1])$ by
+\[
+\sigma_{a,b}(t) = \vartheta\left(\frac{t - a}{b - a}\right),
+\]
+so that $\sigma_{a,b}(t) = 0$ for $t \le a$, $\sigma_{a,b}(t) = 1$ for $t \ge b$, $\sigma_{a,b}$ is nondecreasing on $\mathbb{R}$, and $0 < \sigma_{a,b}(t) < 1$ for $a < t < b$. We also fix the even-support bump function
+\[
+\psi_0(s) = \sigma_{-1/64, -1/128}(s)\bigl(1 - \sigma_{1/128, 1/64}(s)\bigr) \in C^\infty(\mathbb{R}, [0, 1]),
+\]
+which satisfies $\psi_0(s) = 0$ for $|s| \ge 1/64$, $\psi_0(s) = 1$ for $|s| \le 1/128$, and hence $\int_{\mathbb{R}} \psi_0(s)\,ds > 0$.
+
+\section{Degree-4 Cardinal B-Spline Pillows and the Self-Similar Stack Lift}
+
+\subsection{The degree-4 cardinal B-spline, mollification, and iterated refinement}
+
+For each $\varepsilon \in \mathbb{R}$ and $r \in \mathbb{R}$, define the smoothed quartic positive part
+\[
+\rho_{4,\varepsilon}(r) = \left(\frac{r + \sqrt{r^2 + \varepsilon^2}}{2}\right)^4, \qquad \rho_4(r) = \rho_{4,0}(r) = \left(\frac{r + |r|}{2}\right)^4 = \max(r, 0)^4.
+\]
+
+Since $(r, \varepsilon) \mapsto \sqrt{r^2 + \varepsilon^2}$ is continuous on $\mathbb{R}^2$ and $C^\infty$ on $\{r^2 + \varepsilon^2 > 0\}$, the function $\rho_{4,\varepsilon}$ is $C^\infty$ whenever $\varepsilon > 0$, while $\rho_4 \in C^3(\mathbb{R})$ with first three derivatives $4 r^3$, $12 r^2$, and $24 r$ for $r > 0$ and $0$ for $r \le 0$.
+
+Following Curry and Schoenberg~\cite{ref2}, define the centered degree-$4$ cardinal B-spline and its $\varepsilon$-regularization by
+\[
+B_{4,\varepsilon}(t) = \frac{1}{24} \sum_{j=0}^5 (-1)^j \binom{5}{j} \rho_{4,\varepsilon}\left(t + \tfrac{5}{2} - j\right), \qquad B_4(t) = B_{4,0}(t),
+\]
+and on $\mathbb{R}^5$ set
+\[
+\Phi_\varepsilon(x) = \prod_{i=1}^5 B_{4,\varepsilon}(x_i), \qquad \Phi(x) = \Phi_0(x) = \prod_{i=1}^5 B_4(x_i).
+\]
+
+\begin{lemma}[Analytic and refinement properties of $B_4$ and $\Phi$] % Lemma 2.1
+\leavevmode
+\begin{enumerate}
+\item We have $B_4 \in C^3(\mathbb{R})$, $B_{4,\varepsilon} \in C^\infty(\mathbb{R})$ for every $\varepsilon > 0$, and $(\varepsilon, t) \mapsto B_{4,\varepsilon}(t)$ is continuous on $\mathbb{R}^2$. Consequently, $\Phi \in C^3(\mathbb{R}^5)$, $\Phi_\varepsilon \in C^\infty(\mathbb{R}^5)$ for every $\varepsilon > 0$, and $(\varepsilon, x) \mapsto \Phi_\varepsilon(x)$ is continuous on $\mathbb{R} \times \mathbb{R}^5$.
+\item The function $B_4$ is even, vanishes for $|t| \ge 5/2$, satisfies $B_4(t) > 0$ for $|t| < 5/2$ and $0 \le B_4(t) \le 1$ for all $t \in \mathbb{R}$, and equals $B_4(0) = 115/192$ at the origin. Hence $\Phi(x) = 0$ whenever $\|x\|_\infty \ge 5/2$, $0 \le \Phi(x) \le 1$ everywhere, $\Phi(x) > 0$ whenever $\|x\|_\infty < 5/2$, and $\Phi(0) = (115/192)^5 > 1/16$ (indeed $B_4(0) = 115/192 > 7/12 = 112/192$ and $(7/12)^5 = 16807/248832 > 1/16$).
+\item The two-scale refinement identity
+\[
+B_4(t) = \frac{1}{16} \sum_{j=0}^5 \binom{5}{j} B_4\left(2t + \tfrac{5}{2} - j\right)
+\]
+\end{enumerate}
+holds for all $t \in \mathbb{R}$. More generally, define $c_{s,k} \in \mathbb{R}$ recursively for $s, k \in \mathbb{N}$ by $c_{0,0} = 1$, $c_{0,k} = 0$ ($k \ge 1$), and
+\[
+c_{s+1,k} = \frac{1}{16} \sum_{\substack{0 \le j \le 5 \\ j \le k,\; k - j \text{ even}}} \binom{5}{j} c_{s,(k-j)/2}.
+\]
+Then $c_{s,k} = 0$ for $k > 5(2^s - 1)$, $0 < c_{s,k} \le 1$ for $0 \le k \le 5(2^s - 1)$, and for every $s \ge 0$ and $t \in \mathbb{R}$,
+\[
+B_4(t) = \sum_{k=0}^{5(2^s - 1)} c_{s,k}\,B_4\left(2^s t + \tfrac{5}{2}(2^s - 1) - k\right).
+\]
+Consequently, for every $s \ge 0$, every integer $S \ge 1$, and every $x \in \mathbb{R}^5$, writing $M_s = 5(2^s - 1)$ and $\lambda = 2^{-s}$,
+\[
+\Phi(x) = \sum_{\tau=0}^{S-1} \sum_{\kappa \in \{0, \dots, M_s\}^5} \left(\frac{1}{S} \prod_{i=1}^5 c_{s,\kappa_i}\right) \Phi\left(\lambda^{-1}(x - a_\kappa)\right), \qquad (a_\kappa)_i = \lambda\left(\kappa_i - \tfrac{5}{2}(2^s - 1)\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Assertion (1) is immediate from the smoothness properties of $\rho_4$ and $\rho_{4,\varepsilon}$. For (2), note that $\rho_4(r) - \rho_4(-r) = r^4$ for all $r \in \mathbb{R}$. Since $\sum_{j=0}^5 (-1)^j \binom{5}{j} P(j) = 0$ for every polynomial $P$ of degree at most $4$ (the fifth finite difference vanishes), replacing $t$ by $-t$ and reindexing $j \mapsto 5 - j$ yields
+\[
+B_4(-t) = \frac{1}{24} \sum_{j=0}^5 (-1)^{5-j} \binom{5}{j} \rho_4\left(-t - \tfrac{5}{2} + j\right) = B_4(t) - \frac{1}{24} \sum_{j=0}^5 (-1)^j \binom{5}{j} \left(t + \tfrac{5}{2} - j\right)^4 = B_4(t).
+\]
+
+By evenness it suffices to inspect $t \le 0$:
+\begin{itemize}
+\item If $t \le -5/2$, every argument $t + \frac{5}{2} - j$ ($0 \le j \le 5$) is nonpositive, so $B_4(t) = 0$.
+\item If $-5/2 < t \le -3/2$, only $j = 0$ is positive and $B_4(t) = \frac{1}{24}(t + \frac{5}{2})^4 \in (0, 1/24]$.
+\item If $-3/2 < t \le -1/2$, setting $u = t + \frac{3}{2} \in (0, 1]$ gives $B_4(t) = \frac{1}{24}((u + 1)^4 - 5 u^4) = \frac{1}{24}(1 + 4u + 6u^2 + 4u^3 - 4u^4) > 0$, since $4u^3 - 4u^4 = 4u^3(1 - u) \ge 0$, and $B_4(t) \le \frac{1}{24}(1 + 4 + 6 + 4) = 15/24 < 1$.
+\item If $-1/2 < t \le 0$, setting $u = -t \in [0, 1/2)$ gives $B_4(t) = \frac{1}{24}((\frac{5}{2} - u)^4 - 5(\frac{3}{2} - u)^4 + 10(\frac{1}{2} - u)^4) = \frac{115}{192} - \frac{5}{8}u^2 + \frac{1}{4}u^4$. Since $u^2 < 1/4$, we have $\frac{115}{192} - \frac{5}{8}u^2 > \frac{115}{192} - \frac{30}{192} = \frac{85}{192} > 0$ and $B_4(t) \le \frac{115}{192} < 1$, with $B_4(0) = \frac{115}{192}$.
+\end{itemize}
+
+The properties of $\Phi$ follow on taking the product over $i = 1, \dots, 5$.
+
+For (3), using $\rho_4(2b) = 16\,\rho_4(b)$, expand the right-hand side as
+\[
+\frac{1}{24} \sum_{j=0}^5 \sum_{r=0}^5 (-1)^r \binom{5}{j} \binom{5}{r} \rho_4\left(t + \tfrac{5}{2} - \tfrac{j+r}{2}\right).
+\]
+
+Collecting terms by $m = j + r \in \{0, \dots, 10\}$, the coefficient $\sum_{j+r=m} (-1)^r \binom{5}{j} \binom{5}{r}$ is the coefficient of $X^m$ in $(1 + X)^5 (1 - X)^5 = (1 - X^2)^5$, which equals $(-1)^{m/2} \binom{5}{m/2}$ when $m$ is even and $0$ when $m$ is odd; this is precisely $B_4(t)$.
+
+By induction on $s$: if $k > 5(2^{s+1} - 1)$ and $0 \le j \le 5$ with $j \le k$ and $k - j$ even, then $(k - j)/2 > 5(2^s - 1)$, so $c_{s+1,k} = 0$. If $0 \le k \le 5(2^{s+1} - 1)$, choose $j = k$ when $k \le 5$ and $j = 4 + (k \bmod 2) \in \{4, 5\}$ when $k \ge 6$; then $0 \le j \le 5$, $j \le k$, $k - j$ is even, and $0 \le (k - j)/2 \le 5(2^s - 1)$, giving a strictly positive summand among nonnegative summands and hence $c_{s+1,k} > 0$. Moreover, $c_{s,(k-j)/2} \le 1$ yields $c_{s+1,k} \le \frac{1}{16} \sum_{j \equiv k \pmod 2} \binom{5}{j} = \frac{16}{16} = 1$. Applying the one-step refinement to each term of the $s$-step sum and substituting $k = 2m + j$ gives the $(s+1)$-step identity for $B_4$ (the remaining indices $k \le 5(2^{s+1} - 1)$ vanish because $c_{s,(k-j)/2} = 0$ once $(k - j)/2 > M_s$). Finally, expanding $\Phi(x) = \prod_{i=1}^5 B_4(x_i)$ into a sum over $\kappa \in \{0, \dots, M_s\}^5$, noting $2^s x_i + \frac{5}{2}(2^s - 1) - \kappa_i = \lambda^{-1}(x_i - (a_\kappa)_i)$, and averaging $S$ identical copies gives the formula for $\Phi$.
+\end{proof}
+
+Since $\Phi \in C^3(\mathbb{R}^5)$ has compact support contained in $[-5/2, 5/2]^5$, its gradient $\nabla \Phi$ and second derivative are globally bounded: in particular, there exists $C_\Phi > 0$ such that $\|\nabla \Phi(x)\|_\infty \le C_\Phi$ and $\|\nabla \Phi(x) - \nabla \Phi(y)\|_\infty \le C_\Phi \|x - y\|_\infty$ for all $x, y \in \mathbb{R}^5$ (and both $\Phi(x)$ and $\nabla \Phi(x)$ vanish identically whenever $\|x\|_\infty \ge 5/2$, since every point with $\|x\|_\infty > 5/2$ lies in the open zero set and $\nabla \Phi$ is continuous).
+
+\subsection{Exact 1-jet gauge contactomorphisms and the pillow lift}
+
+For any function $g : \mathbb{R}^5 \to \mathbb{R}$, write its $1$-jet map as $J^1(g)(x) = (x, \nabla g(x), g(x)) \in \mathbb{R}^5 \times \mathbb{R}^5 \times \mathbb{R}$, where $(\nabla g(x))_i = Dg(x)[e_i]$. Whenever $g$ is differentiable at $x$, $J^1(g)$ satisfies the contact condition at $x$ because $Dg(x)[v] = \sum_{i=1}^5 (\nabla g(x))_i v_i$; if $g \in C^3(\mathbb{R}^5)$, then $J^1(g) \in C^2(\mathbb{R}^5, \mathbb{R}^{11})$.
+
+For $a \in \mathbb{R}^5$, $\lambda, \mu \in \mathbb{R}$, and $g : \mathbb{R}^5 \to \mathbb{R}$, define the \emph{1-jet gauge transformation} $\mathcal{G}_{a, \lambda, \mu, g} : \mathbb{R}^{11} \to \mathbb{R}^{11}$ by
+\[
+\mathcal{G}_{a, \lambda, \mu, g}(x, y, z) = \left(a + \lambda x,\; \frac{\mu}{\lambda}\,y + \nabla g(a + \lambda x),\; \mu z + g(a + \lambda x)\right),
+\]
+and denote the \emph{front projection} by $\pi : \mathbb{R}^{11} \to \mathbb{R}^6$, $\pi(x, y, z) = (x, z)$.
+
+\begin{lemma}[Algebraic, contact, and quantitative properties of $\mathcal{G}_{a, \lambda, \mu, g}$] % Lemma 2.2
+\leavevmode
+\begin{enumerate}
+\item If $g \in C^3(\mathbb{R}^5)$, then $\mathcal{G}_{a, \lambda, \mu, g} \in C^2(\mathbb{R}^{11}, \mathbb{R}^{11})$.
+\item If $\lambda \ne 0$, $g$ is differentiable on $\mathbb{R}^5$, and $f : \mathbb{R}^k \to \mathbb{R}^{11}$ is differentiable and contact at $q \in \mathbb{R}^k$, then $\mathcal{G}_{a, \lambda, \mu, g} \circ f$ is contact at $q$.
+\item For $\lambda_1 \ne 0$, $\lambda_2 \in \mathbb{R}$, and differentiable $g_1, g_2 : \mathbb{R}^5 \to \mathbb{R}$, the composition law
+\[
+\mathcal{G}_{a_1, \lambda_1, \mu_1, g_1} \circ \mathcal{G}_{a_2, \lambda_2, \mu_2, g_2} = \mathcal{G}_{a_1 + \lambda_1 a_2,\, \lambda_1 \lambda_2,\, \mu_1 \mu_2,\, g_1 + \mu_1 g_2(\lambda_1^{-1}(\cdot - a_1))}
+\]
+\end{enumerate}
+holds pointwise on $\mathbb{R}^{11}$, and for any $s \in \mathbb{R}$ and $u \in \mathbb{R}^5$,
+\[
+\mathcal{G}_{a, \lambda, \mu, g}\bigl(u, s \nabla \Phi(u), s \Phi(u)\bigr) = J^1\bigl(g + s \mu\,\Phi(\lambda^{-1}(\cdot - a))\bigr)(a + \lambda u).
+\]
+\begin{enumerate}
+\item If $0 < \lambda \le 1$, $0 < \mu \le \lambda^2$, $C \ge 0$, and $g \in C^3(\mathbb{R}^5)$ satisfies $\|Dg(x)\| \le C$ and $\|D(\nabla g)(x)\| \le C$ for all $x \in \mathbb{R}^5$, then for every $f : \mathbb{R}^k \to \mathbb{R}^{11}$ differentiable at $q$,
+\[
+\|D(\mathcal{G}_{a, \lambda, \mu, g} \circ f)(q)\| \le (1 + C)\,\lambda\,\|Df(q)\|,
+\]
+\end{enumerate}
+and for every $p = (x, y, z) \in \mathbb{R}^{11}$,
+\[
+\|\mathcal{G}_{a, \lambda, \mu, g}(p) - (a, \nabla g(a), g(a))\|_\infty \le (1 + C)\,\lambda\,\|p\|_\infty.
+\]
+\end{lemma}
+
+\begin{proof}
+Statement (1) holds because $\nabla g \in C^2(\mathbb{R}^5, \mathbb{R}^5)$. For (2), write $f = (f_x, f_y, f_z)$ and $(\widetilde{x}, \widetilde{y}, \widetilde{z}) = \mathcal{G}_{a, \lambda, \mu, g} \circ f$. By the chain rule and $Df_z(q)[v] = \sum_{i=1}^5 f_{y,i}(q)\,Df_{x,i}(q)[v]$,
+\begin{align*}
+D\widetilde{z}(q)[v]
+  &= \mu Df_z(q)[v] + \sum_{i=1}^5 \partial_i g(\widetilde{x}(q))\,\lambda Df_{x,i}(q)[v] \\
+  &= \sum_{i=1}^5 \left(\frac{\mu}{\lambda} f_{y,i}(q) + \partial_i g(\widetilde{x}(q))\right) \lambda Df_{x,i}(q)[v]
+   = \sum_{i=1}^5 \widetilde{y}_i(q)\,D\widetilde{x}_i(q)[v].
+\end{align*}
+
+Statement (3) follows directly from the chain rule $\nabla(g_1 + \mu_1 g_2(\lambda_1^{-1}(\cdot - a_1)))(w) = \nabla g_1(w) + (\mu_1/\lambda_1)\nabla g_2(\lambda_1^{-1}(w - a_1))$ evaluated at $w = a_1 + \lambda_1(a_2 + \lambda_2 x)$ and at $w = a + \lambda u$. For (4), observe that $0 < \mu/\lambda \le \lambda$ and $0 < \mu \le \lambda^2 \le \lambda$. Given any $v \in \mathbb{R}^k$, write $Df(q)[v] = (\xi, \eta, \zeta)$ with $\max\{\|\xi\|_\infty, \|\eta\|_\infty, |\zeta|\} \le \|Df(q)\|\,\|v\|_\infty$. The three components of $D(\mathcal{G}_{a, \lambda, \mu, g} \circ f)(q)[v]$ are $\lambda \xi$, $(\mu/\lambda)\eta + D(\nabla g)(\widetilde{x}(q))[\lambda \xi]$, and $\mu \zeta + Dg(\widetilde{x}(q))[\lambda \xi]$, whose norms are bounded respectively by $\lambda \|Df(q)\|\,\|v\|_\infty$, $(\lambda + C\lambda)\|Df(q)\|\,\|v\|_\infty$, and $(\lambda + C\lambda)\|Df(q)\|\,\|v\|_\infty$. Similarly, $\|\lambda x\|_\infty = \lambda \|x\|_\infty$, $\|(\mu/\lambda) y + \nabla g(a + \lambda x) - \nabla g(a)\|_\infty \le \lambda \|y\|_\infty + C \lambda \|x\|_\infty \le (1 + C)\lambda \|p\|_\infty$, and $|\mu z + g(a + \lambda x) - g(a)| \le \lambda |z| + C \lambda \|x\|_\infty \le (1 + C)\lambda \|p\|_\infty$ by the mean value theorem along $[a, a + \lambda x]$.
+\end{proof}
+
+For $v = (v', v_6) \in \mathbb{R}^5 \times \mathbb{R}$, set $\mathrm{sgn}^+(v_6) = 1$ if $v_6 \ge 0$ and $-1$ if $v_6 < 0$, and define the signed spline jet $\mathcal{J}_s(x) = (x, s \nabla \Phi(x), s \Phi(x))$ and the \emph{pillow lift}
+\[
+P(v) = \mathcal{J}_{\mathrm{sgn}^+(v_6)}\left(\frac{8}{\|v\|_2}\,v'\right).
+\]
+
+\begin{lemma}[Regularity and positive radial alignment of the pillow lift] % Lemma 2.3
+\leavevmode
+\begin{enumerate}
+\item For every $v \in \mathbb{R}^6 \setminus \{0\}$, $P$ is of class $C^2$ and contact in a neighborhood of $v$, and $P(c v) = P(v)$ for every $c > 0$.
+\item For every $v \in \mathbb{R}^6$ with $\|v\|_2 = 1$, writing $\pi(P(v)) = (w', w_6) \in \mathbb{R}^5 \times \mathbb{R}$, we have
+\[
+\langle \pi(P(v)), v \rangle = \sum_{i=1}^5 w_i v_i + w_6 v_6 \ge \frac{1}{4000}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Positive $0$-homogeneity is immediate from $\|cv\|_2 = c\|v\|_2$ and $\mathrm{sgn}^+(c v_6) = \mathrm{sgn}^+(v_6)$. Note that whenever $q \in \mathbb{R}^6 \setminus \{0\}$ satisfies $|q_6| < \frac{1}{2}\|q\|_2$, we have $|q'|_2^2 > \frac{3}{4}\|q\|_2^2$, so $\sum_{i=1}^5 (8 q_i / \|q\|_2)^2 > 48 > 45 = 5 \cdot 3^2$, forcing $\|\frac{8}{\|q\|_2} q'\|_\infty > 3 > 5/2$. Given $v \in \mathbb{R}^6 \setminus \{0\}$, the map $q \mapsto \frac{8}{\|q\|_2} q'$ is $C^\infty$ near $v$. If $v_6 > 0$ or $v_6 < 0$, then $P$ agrees on $\{q_6 > 0\}$ or $\{q_6 < 0\}$ with $J^1(\pm \Phi)(\frac{8}{\|q\|_2} q')$, which is $C^2$ and contact. If $v_6 = 0$, then $|q_6| < \frac{1}{2}\|q\|_2$ on a neighborhood of $v$, where $\|\frac{8}{\|q\|_2} q'\|_\infty > 3 > 5/2$ and hence both $\Phi$ and $\nabla \Phi$ vanish, reducing $P(q)$ to $J^1(0)(\frac{8}{\|q\|_2} q')$, which is $C^\infty$ and contact.
+
+(2) Let $\|v\|_2 = 1$, so $|v'|_2^2 + v_6^2 = 1$ and $\langle \pi(P(v)), v \rangle = 8 |v'|_2^2 + |v_6|\,\Phi(8 v')$. First observe that $B_4(t) \ge 19/96$ whenever $|t| \le 1$: by evenness, for $-1/2 \le t \le 0$ we have $B_4(t) = \frac{115}{192} - \frac{5}{8}t^2 + \frac{1}{4}t^4 \ge \frac{115}{192} - \frac{5}{32} = \frac{85}{192} > \frac{19}{96}$, while for $-1 \le t < -1/2$, setting $u = t + \frac{3}{2} \in [\frac{1}{2}, 1)$ gives $B_4(t) = \frac{1}{24}(1 + 4u + 6u^2 + 4u^3(1 - u)) \ge \frac{1}{24}(1 + 2 + \frac{3}{2} + \frac{1}{4}) = \frac{19}{96}$. Now split into two cases:
+\begin{itemize}
+\item If $|v'|_2^2 \ge 1/100$, then $8 |v'|_2^2 \ge 8/100 > 1/4000$ and $|v_6|\,\Phi(8 v') \ge 0$.
+\item If $|v'|_2^2 < 1/100$, then $|v_i| \le 1/10$ and hence $|8 v_i| \le 4/5 \le 1$ for every $1 \le i \le 5$, yielding $\Phi(8 v') \ge (19/96)^5$, while $v_6^2 = 1 - |v'|_2^2 > 99/100 > 81/100$ gives $|v_6| \ge 9/10$. Therefore
+\[
+\langle \pi(P(v)), v \rangle \ge |v_6|\,\Phi(8 v') \ge \frac{9}{10}\left(\frac{19}{96}\right)^5 = \frac{22284891}{81537269760} > \frac{1}{4000}. \qedhere
+\]
+\end{itemize}
+\end{proof}
+
+\subsection{The $\ell^{32}$ collar gauge, the standard punctured pillow, and the stack lift}
+
+To excavate a small pillow-shaped hole around the origin in $\mathbb{R}^6$ inside a single horizontal slab $(-3, 3)^5 \times (-1/2, 1/2)$ while matching $J^1(\pm \Phi)$ outside the excavation and matching $P$ near $0$, define on $\mathbb{R}^5$ the wide plateau function
+\[
+h_{\mathrm{w}}(u) = \frac{1}{5} \prod_{i=1}^5 \bigl(1 - \sigma_{5/2, 29/10}(|u_i|)\bigr)
+\]
+and the $5$-fold square-root $\ell^{32}$ norm
+\[
+\nu_{32}(u) = \left(\sum_{i=1}^5 u_i^{32}\right)^{1/32} = \sqrt{\sqrt{\sqrt{\sqrt{\sqrt{\sum_{i=1}^5 u_i^{32}}}}}}.
+\]
+
+Since $5^{1/32} < 270/255 = 18/17$ (indeed $(18/17)^{32} > (1 + \frac{1}{17})^{32} > 1 + \frac{32}{17} + \frac{496}{289} + \frac{4960}{4913} > 5$), we have
+\[
+\|u\|_\infty \le \nu_{32}(u) \le \frac{18}{17}\,\|u\|_\infty \qquad (u \in \mathbb{R}^5),
+\]
+with $\nu_{32}(c u) = c\,\nu_{32}(u)$ for $c > 0$ and $\nu_{32} \in C^\infty(\mathbb{R}^5 \setminus \{0\})$. Observe that if $\nu_{32}(u) = 27/10$, then $\|u\|_\infty \ge \frac{17}{18} \cdot \frac{27}{10} = \frac{51}{20} = 2.55 > \frac{5}{2}$ while $\|u\|_\infty \le \frac{27}{10} < \frac{29}{10}$: thus the rescaled vector $\frac{27/10}{\nu_{32}(u)}\,u$ lies strictly outside the support $[-5/2, 5/2]^5$ of $\Phi$ for \emph{every} $u \in \mathbb{R}^5 \setminus \{0\}$.
+
+For $v = (v', v_6) \in \mathbb{R}^5 \times \mathbb{R}$, set
+\[
+\gamma_{\mathrm{h}}(v) = (1 - s_1)\,\frac{8}{\|v\|_2} + s_1\left((1 - s_2)\,\frac{27/10}{\nu_{32}(v')} + s_2\right),
+\]
+where $s_1 = \sigma_{18/100, 24/100}(\|v\|_2)$ and $s_2 = \sigma_{27/10, 28/10}(\nu_{32}(v'))$, and define the \emph{standard punctured pillow} $\mathcal{H} : \mathbb{R}^6 \to \mathbb{R}^{11}$ by
+\[
+\mathcal{H}(v) = \begin{cases} (v', 0, 0), & h_{\mathrm{w}}(v') = 0, \\ \mathcal{J}_{\mathrm{sgn}^+(v_6)}\left(\Bigl(1 + \bigl(1 - \sigma_{1/4, 9/16}\bigl(v_6^2 / h_{\mathrm{w}}(v')^2\bigr)\bigr)(\gamma_{\mathrm{h}}(v) - 1)\Bigr) v'\right), & h_{\mathrm{w}}(v') \ne 0. \end{cases}
+\]
+
+\begin{lemma}[Properties of the standard punctured pillow $\mathcal{H}$] % Lemma 2.4
+\leavevmode
+\begin{enumerate}
+\item For $0 < \|v\|_2 \le 1/10$, we have $\mathcal{H}(v) = P(v)$.
+\item Whenever $|v_6| \ge \frac{3}{4} h_{\mathrm{w}}(v')$ (and in particular whenever $|v_6| \ge 1/4$, since $0 \le h_{\mathrm{w}}(v') \le 1/5$), we have $\mathcal{H}(v) = \mathcal{J}_{\mathrm{sgn}^+(v_6)}(v')$.
+\item For every $v \in \mathbb{R}^6 \setminus \{0\}$, $\mathcal{H}$ is of class $C^2$ and contact in a neighborhood of $v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $0 < \|v\|_2 \le 1/10$, then $|v_i| \le 1/10 < 5/2$ for $1 \le i \le 5$, so $h_{\mathrm{w}}(v') = 1/5 > 0$, $v_6^2 / h_{\mathrm{w}}(v')^2 = 25 v_6^2 \le 25/100 = 1/4$ (giving $\sigma_{1/4, 9/16}(v_6^2 / h_{\mathrm{w}}(v')^2) = 0$), and $s_1 = \sigma_{18/100, 24/100}(\|v\|_2) = 0$ (giving $\gamma_{\mathrm{h}}(v) = 8/\|v\|_2$). Hence the scaling factor equals $1 + 1 \cdot (8/\|v\|_2 - 1) = 8/\|v\|_2$ and $\mathcal{H}(v) = P(v)$.
+
+(2) If $h_{\mathrm{w}}(v') = 0$, then $|v_i| \ge 29/10 > 5/2$ for some $i$, so $\|v'\|_\infty > 5/2$, $\Phi(v') = 0$, $\nabla \Phi(v') = 0$, and $\mathcal{H}(v) = (v', 0, 0) = \mathcal{J}_{\mathrm{sgn}^+(v_6)}(v')$. If $h_{\mathrm{w}}(v') > 0$ and $|v_6| \ge \frac{3}{4} h_{\mathrm{w}}(v')$, then $v_6^2 / h_{\mathrm{w}}(v')^2 \ge 9/16$, so $\sigma_{1/4, 9/16}(v_6^2 / h_{\mathrm{w}}(v')^2) = 1$ and the scaling factor equals $1$, again yielding $\mathcal{J}_{\mathrm{sgn}^+(v_6)}(v')$.
+
+(3) Note first that $h_{\mathrm{w}} \in C^\infty(\mathbb{R}^5, [0, 1/5])$ (since $1 - \sigma_{5/2, 29/10}(|t|) = 1$ for $|t| < 2$ and $|t|$ is $C^\infty$ for $t \ne 0$), with $h_{\mathrm{w}}(u') > 0$ whenever $\|u'\|_\infty < 29/10$. Furthermore, $\gamma_{\mathrm{h}}$ is $C^\infty$ near every $u \in \mathbb{R}^6 \setminus \{0\}$ satisfying $|u_6| \le \frac{3}{4} h_{\mathrm{w}}(u')$: if $\|u\|_2 < 18/100$ then $s_1 = 0$ and $\gamma_{\mathrm{h}} = 8/\|u\|_2$ smoothly, whereas if $\|u\|_2 \ge 18/100$ then $|u_6| \le \frac{3}{4} \cdot \frac{1}{5} = \frac{3}{20} < \frac{18}{100} \le \|u\|_2$, so $u' \ne 0$ and both $\|u\|_2$ and $\nu_{32}(u')$ are $C^\infty$ and positive near $u$. Also, $\gamma_{\mathrm{h}}(u) = 1$ whenever $\|u'\|_\infty \ge 28/10$ (since then $\nu_{32}(u') \ge \|u'\|_\infty \ge 28/10$ gives $s_2 = 1$ and $\|u\|_2 \ge \|u'\|_\infty > 24/100$ gives $s_1 = 1$). Crucially, whenever $u \ne 0$ and $u_6 = 0$, we have
+\[
+\gamma_{\mathrm{h}}(u)\,\|u'\|_\infty > \frac{5}{2}.
+\]
+
+Indeed, then $u' \ne 0$ and $\gamma_{\mathrm{h}}(u)$ is a convex combination of $8/\|u\|_2$ and $g_2 = (1 - s_2)\frac{27/10}{\nu_{32}(u')} + s_2$: on the one hand $(8/\|u\|_2)\|u'\|_\infty \ge 8/\sqrt{5} > 3 > 5/2$; on the other hand $g_2\,\nu_{32}(u') = (1 - s_2)(27/10) + s_2 \nu_{32}(u') \ge 27/10$ (as $s_2 = 0$ for $\nu_{32}(u') \le 27/10$), so $g_2\,\|u'\|_\infty \ge \frac{255}{270} \cdot \frac{27}{10} = \frac{51}{20} > \frac{5}{2}$.
+
+Now let $v \in \mathbb{R}^6 \setminus \{0\}$.
+\begin{itemize}
+\item If $\|v'\|_\infty > 28/10$, then $\|u'\|_\infty > 28/10 > 5/2$ and $\gamma_{\mathrm{h}}(u) = 1$ on a neighborhood of $v$, where $\mathcal{H}(u) = (u', 0, 0) = J^1(0)(u')$ is $C^\infty$ and contact.
+\item If $\|v'\|_\infty \le 28/10$ and $|v_6| > \frac{3}{4} h_{\mathrm{w}}(v')$, then $v_6 \ne 0$ and $|u_6| > \frac{3}{4} h_{\mathrm{w}}(u')$ with $\mathrm{sgn}^+(u_6) = \mathrm{sgn}^+(v_6)$ on a neighborhood of $v$, where (2) gives $\mathcal{H}(u) = J^1(\pm \Phi)(u')$, which is $C^2$ and contact.
+\item If $\|v'\|_\infty \le 28/10$ and $|v_6| \le \frac{3}{4} h_{\mathrm{w}}(v')$, then $h_{\mathrm{w}}(v') > 0$ (since $28/10 < 29/10$), so the rescaled argument $\Psi(u) = (1 + (1 - \sigma_{1/4, 9/16}(u_6^2 / h_{\mathrm{w}}(u')^2))(\gamma_{\mathrm{h}}(u) - 1)) u'$ is $C^\infty$ near $v$. If $v_6 > 0$ or $v_6 < 0$, then $\mathcal{H}(u) = J^1(\pm \Phi)(\Psi(u))$ near $v$, which is $C^2$ and contact. If $v_6 = 0$, then $\Psi(v) = \gamma_{\mathrm{h}}(v) v'$ satisfies $\|\Psi(v)\|_\infty > 5/2$, so $\|\Psi(u)\|_\infty > 5/2$ near $v$ and $\mathcal{H}(u) = (\Psi(u), 0, 0) = J^1(0)(\Psi(u))$ is $C^\infty$ and contact.
+\end{itemize}
+\end{proof}
+
+Now let $N \ge 1$, $0 < \lambda \le 1/2$, $a_0, \dots, a_{N-1} \in \mathbb{R}^5$, and $\mu_0, \dots, \mu_{N-1} \in \mathbb{R}$. Define the sheets $H_m$ ($0 \le m \le N$), the regularized and exact mid-sheets $M_{\ell,\varepsilon}, M_\ell$ ($0 \le \ell < N$), and the hole centers $c_\ell \in \mathbb{R}^6$ by
+\[
+H_m(x) = -\Phi(x) + 2 \sum_{0 \le j < m} \mu_j\,\Phi\left(\lambda^{-1}(x - a_j)\right),
+\]
+\[
+M_{\ell,\varepsilon}(x) = -\Phi_\varepsilon(x) + 2 \sum_{0 \le j < \ell} \mu_j\,\Phi_\varepsilon\left(\lambda^{-1}(x - a_j)\right) + \mu_\ell\,\Phi_\varepsilon\left(\lambda^{-1}(x - a_\ell)\right), \qquad M_\ell = M_{\ell,0},
+\]
+\[
+c_\ell = \left(a_\ell, \ell + \tfrac{1}{2}\right) \in \mathbb{R}^5 \times \mathbb{R}.
+\]
+
+Observe that $M_\ell(x) - \mu_\ell \Phi(\lambda^{-1}(x - a_\ell)) = H_\ell(x)$ and $M_\ell(x) + \mu_\ell \Phi(\lambda^{-1}(x - a_\ell)) = H_{\ell+1}(x)$ for every $0 \le \ell < N$. Define the \emph{stack lift} $\mathcal{S} : \mathbb{R}^6 \to \mathbb{R}^{11}$ by
+\[
+\mathcal{S}(v', v_6) = \begin{cases} J^1(H_0)(v'), & v_6 \le 0, \\ \mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell}\left(\mathcal{H}\left(\lambda^{-1}(v - c_\ell)\right)\right), & 0 < v_6 < N,\; \ell = \lfloor v_6 \rfloor, \\ J^1(H_N)(v'), & v_6 \ge N, \end{cases}
+\]
+and define the outer pillow embedding $\mathcal{E}_N : \mathbb{R}^6 \setminus \{0\} \to \mathbb{R}^6$ by
+\[
+\mathcal{E}_N(v', v_6) = \left(\frac{8}{\|v\|_2}\,v',\; \frac{N}{2} + 2 N\,\frac{v_6}{\|v\|_2}\right).
+\]
+
+\begin{proposition}[Self-similar $C^2$ contact stack lift] % Proposition 2.5
+Assume $N \ge 1$, $0 < \lambda \le 1/2$, $\|a_\ell\|_\infty \le \frac{5}{2}(1 - \lambda)$ for all $0 \le \ell < N$, and $\Phi(x) = \sum_{\ell=0}^{N-1} \mu_\ell\,\Phi(\lambda^{-1}(x - a_\ell))$ for all $x \in \mathbb{R}^5$. Then:
+\begin{enumerate}
+\item For every integer $0 \le m \le N$ and every $v \in \mathbb{R}^6$ with $|v_6 - m| < 1/4$, we have $\mathcal{S}(v) = J^1(H_m)(v')$.
+\item For every $v \in \mathbb{R}^6 \setminus \{c_0, \dots, c_{N-1}\}$, $\mathcal{S}$ is of class $C^2$ and contact at $v$.
+\item For every $0 \le \ell < N$ and every $v \in \mathbb{R}^6$ with $0 < \|v - c_\ell\|_2 \le \lambda/10$,
+\[
+\mathcal{S}(v) = \mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell}\left(P(v - c_\ell)\right).
+\]
+\item For every $v \in \mathbb{R}^6 \setminus \{0\}$, we have $\mathcal{S}(\mathcal{E}_N(v)) = P(v)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $v_6 \le 0$ (which forces $m = 0$) or $v_6 \ge N$ (which forces $m = N$), this is the definition. If $0 < v_6 < N$ and $m - 1/4 < v_6 < m$, then $\ell = m - 1 \in \{0, \dots, N-1\}$ satisfies $v_6 - (\ell + 1/2) > 1/4$, so $\lambda^{-1}(v_6 - (\ell + 1/2)) > (4\lambda)^{-1} \ge 1/2 > 1/4$; by Lemma~2.4(2) and Lemma~2.2(3),
+\[
+\mathcal{S}(v) = \mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell}\bigl(\mathcal{J}_1(\lambda^{-1}(v' - a_\ell))\bigr) = J^1\bigl(M_\ell + \mu_\ell \Phi(\lambda^{-1}(\cdot - a_\ell))\bigr)(v') = J^1(H_m)(v').
+\]
+
+Similarly, if $0 < v_6 < N$ and $m \le v_6 < m + 1/4$, then $\ell = m \in \{0, \dots, N-1\}$ satisfies $(\ell + 1/2) - v_6 > 1/4$, so $\lambda^{-1}(v_6 - (\ell + 1/2)) < -1/2 < -1/4$, and Lemmas 2.4(2) and 2.2(3) give $\mathcal{S}(v) = J^1(M_m - \mu_m \Phi(\lambda^{-1}(\cdot - a_m)))(v') = J^1(H_m)(v')$.
+
+(2) Since $H_m, M_\ell \in C^3(\mathbb{R}^5)$, the map $\mathcal{S}$ agrees on a neighborhood of $v$ with $J^1(H_0) \circ \mathrm{pr}_{1..5}$ (if $v_6 < 0$), with $J^1(H_N) \circ \mathrm{pr}_{1..5}$ (if $v_6 > N$), with $J^1(H_m) \circ \mathrm{pr}_{1..5}$ (if $v_6 = m \in \{0, \dots, N\}$, by (1)), or with $\mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell} \circ \mathcal{H} \circ (\lambda^{-1}(\cdot - c_\ell))$ (if $\ell < v_6 < \ell + 1$ and $v \ne c_\ell$, by Lemmas 2.2(1)--(2) and 2.4(3)), all of which are $C^2$ and contact at $v$.
+
+(3) If $0 < \|v - c_\ell\|_2 \le \lambda/10$, then $|v_6 - (\ell + 1/2)| \le \lambda/10 \le 1/20 < 1/2$, so $\ell < v_6 < \ell + 1$, and $0 < \|\lambda^{-1}(v - c_\ell)\|_2 \le 1/10$. By Lemma~2.4(1) and the positive $0$-homogeneity of $P$ (Lemma~2.3(1)), $\mathcal{H}(\lambda^{-1}(v - c_\ell)) = P(\lambda^{-1}(v - c_\ell)) = P(v - c_\ell)$.
+
+(4) Fix $v \in \mathbb{R}^6 \setminus \{0\}$ and put $u' = \frac{8}{\|v\|_2} v'$ and $u_6 = \frac{N}{2} + 2 N \frac{v_6}{\|v\|_2}$. Note that $H_0 = -\Phi$ and, by the refinement hypothesis, $H_N = -\Phi + 2\Phi = +\Phi$.
+\begin{itemize}
+\item If $v_6 \ge \|v\|_2 / 4$, then $u_6 \ge \frac{N}{2} + \frac{N}{2} = N$ and $v_6 > 0$, so $\mathcal{S}(\mathcal{E}_N(v)) = J^1(H_N)(u') = J^1(\Phi)(u') = P(v)$.
+\item If $v_6 \le -\|v\|_2 / 4$, then $u_6 \le \frac{N}{2} - \frac{N}{2} = 0$ and $v_6 < 0$, so $\mathcal{S}(\mathcal{E}_N(v)) = J^1(H_0)(u') = J^1(-\Phi)(u') = P(v)$.
+\item If $|v_6| < \|v\|_2 / 4$, then $|v'|_2^2 = \|v\|_2^2 - v_6^2 > \frac{15}{16}\|v\|_2^2$, so $\|u'\|_\infty \ge \frac{8}{\|v\|_2} \frac{\|v'\|_2}{\sqrt{5}} > 8\sqrt{\frac{3}{16}} = 2\sqrt{3} > 3$ (since $12 > 9$). For every $0 \le j < N$, because $\|a_j\|_\infty \le \frac{5}{2} - \frac{5}{2}\lambda$, we also have
+\[
+\|\lambda^{-1}(u' - a_j)\|_\infty \ge \lambda^{-1}\bigl(\|u'\|_\infty - \|a_j\|_\infty\bigr) > \lambda^{-1}\left(3 - \tfrac{5}{2} + \tfrac{5}{2}\lambda\right) = \frac{1}{2\lambda} + \frac{5}{2} \ge \frac{7}{2} > \frac{29}{10}.
+\]
+\end{itemize}
+
+Consequently, for $w = \mathcal{E}_N(v)$, we have $P(v) = (u', 0, 0)$, both $\Phi$ and $\nabla \Phi$ vanish at $u'$ and at every $\lambda^{-1}(u' - a_j)$ (so $H_m(u') = M_\ell(u') = 0$ and $\nabla H_m(u') = \nabla M_\ell(u') = 0$ for all $m, \ell$), and $h_{\mathrm{w}}(\lambda^{-1}(u' - a_\ell)) = 0$ (so $\mathcal{H}(\lambda^{-1}(w - c_\ell)) = (\lambda^{-1}(u' - a_\ell), 0, 0)$). In every branch of $\mathcal{S}$, we obtain $\mathcal{S}(w) = (u', 0, 0) = P(v)$.
+\end{proof}
+
+\section{Smooth Morse--Sard Theorem and Front-Projection Omission}
+
+To deduce topological consequences from a smooth contact approximation $g : U \to \mathbb{R}^{11}$ of $f$, we prove the smooth Morse--Sard theorem~\cite{ref13} in full generality and apply it to the front projection $\pi \circ g : U \to \mathbb{R}^6$. Write $\mathcal{L}^n$ for $n$-dimensional Lebesgue measure on $\mathbb{R}^n$.
+
+\begin{theorem}[Smooth Morse--Sard theorem] % Theorem 3.1
+Let $m, n \ge 0$ be integers, let $U \subseteq \mathbb{R}^m$ be an open set, and let $f \in C^\infty(U, \mathbb{R}^n)$. Denote by
+\[
+C_f = \{x \in U : Df(x) : \mathbb{R}^m \to \mathbb{R}^n \text{ is not surjective}\}
+\]
+the set of critical points of $f$. Then $\mathcal{L}^n(f(C_f)) = 0$.
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on $m$. For $m = 0$: if $n = 0$, every linear map $\mathbb{R}^0 \to \mathbb{R}^0$ is surjective and $C_f = \emptyset$; if $n \ge 1$, then $f(C_f)$ contains at most one point and has $\mathcal{L}^n$-measure zero. Assume now $m \ge 1$ and that the theorem holds for every open subset of $\mathbb{R}^{m'}$ with $m' < m$. If $n = 0$, then $C_f = \emptyset$ and $\mathcal{L}^0(\emptyset) = 0$; assume $n \ge 1$.
+
+Define the decreasing filtration of higher-order vanishing sets
+\[
+C_k = \{x \in C_f : D^j f(x) = 0 \text{ for all } 1 \le j \le k\} \qquad (k \ge 1),
+\]
+where $D^j f(x)$ denotes the $j$-th iterated Frechet derivative of $f$ at $x$. We decompose
+\[
+C_f = (C_f \setminus C_1) \cup \bigcup_{k=1}^m (C_k \setminus C_{k+1}) \cup C_m
+\]
+and verify that the image of each piece has $\mathcal{L}^n$-measure zero (taking $k = m$ is already large enough because $m + 1 > m \ge m/n$).
+
+\emph{Step~1: High-order vanishing set $C_m$.} Cover $U$ by countably many closed $\ell^\infty$-cubes $Q = \overline{B}_\infty(x_0, R) \subset U$ with rational centers $x_0 \in \mathbb{Q}^m$ and positive rational radii $R \in \mathbb{Q}_{>0}$; by countable subadditivity it suffices to prove $\mathcal{L}^n(f(C_m \cap Q)) = 0$ for each such $Q$. Since $Q$ is compact and convex and $f \in C^\infty(U, \mathbb{R}^n)$, we set $M = \sup_{z \in Q} \|D^{m+1} f(z)\| < \infty$. For any $x \in C_m \cap Q$ and $y \in Q$, Taylor's theorem of order $m$ along the segment $[x, y] \subseteq Q$ yields, because $D^j f(x) = 0$ for $1 \le j \le m$,
+\[
+\|f(y) - f(x)\|_\infty \le \frac{M}{\prod_{j=1}^{m+1} j}\,\|y - x\|_\infty^{m+1} \le M\,\|y - x\|_\infty^{m+1}.
+\]
+
+For any integer $N \ge 1$, subdivide $Q$ into $N^m$ closed subcubes $Q_\nu$ ($\nu \in \{0, \dots, N-1\}^m$) of side length $2R/N$ (so $\|y - x\|_\infty \le 2R/N$ whenever $x, y \in Q_\nu$). For each subcube $Q_\nu$ meeting $C_m \cap Q$, pick $x_\nu \in C_m \cap Q_\nu$; then $f(Q_\nu) \subseteq \overline{B}_\infty(f(x_\nu), r_N)$ where $r_N = M(2R/N)^{m+1}$, and this closed $\ell^\infty$-cube has Lebesgue measure $(2 r_N)^n = (2 M)^n (2R)^{n(m+1)} N^{-n(m+1)}$. Summing over at most $N^m$ subcubes gives
+\[
+\mathcal{L}^n(f(C_m \cap Q)) \le (2 M)^n (2R)^{n(m+1)}\,N^{m - n(m+1)}.
+\]
+
+Since $n \ge 1$ and $m \ge 1$, we have $n(m + 1) - m = (n - 1)m + n \ge 1$, so the right-hand side tends to $0$ as $N \to \infty$, proving $\mathcal{L}^n(f(C_m \cap Q)) = 0$.
+
+\emph{Step~2: Constant-coordinate-slice reduction lemma.} Suppose $V \subseteq \mathbb{R}^m$ is open, $g \in C^\infty(V, \mathbb{R}^n)$, $x_0 \in V$, and $i_0 \in \{1, \dots, n\}$ satisfy $g_{i_0}(x) = x_1$ for all $x = (x_1, \dots, x_m) \in V$. Then $\mathcal{L}^n(g(C_g)) = 0$. Indeed, for each $t \in \mathbb{R}$, let $V_t = \{u \in \mathbb{R}^{m-1} : (t, u) \in V\}$ (open in $\mathbb{R}^{m-1}$) and define $g_t \in C^\infty(V_t, \mathbb{R}^{n-1})$ by dropping the $i_0$-th coordinate from $u \mapsto g(t, u)$. If $(t, u) \in C_g$, then $u \in C_{g_t}$: for if $Dg_t(u) : \mathbb{R}^{m-1} \to \mathbb{R}^{n-1}$ were surjective, then for any $w \in \mathbb{R}^n$ setting $a = w_{i_0}$ and choosing $v' \in \mathbb{R}^{m-1}$ with $Dg_t(u)[v']$ equal to the non-$i_0$ coordinates of $w - Dg(t, u)[(a, 0)]$ would yield $Dg(t, u)[(a, v')] = w$ (since $Dg_{i_0}(t, u)[(a, v')] = a + 0 = w_{i_0}$). By the induction hypothesis applied to $g_t$ on $V_t \subseteq \mathbb{R}^{m-1}$, $\mathcal{L}^{n-1}(g_t(C_{g_t})) = 0$ for every $t \in \mathbb{R}$. Since $C_g = \{x \in V : \mathrm{rank}\,Dg(x) < n\}$ is relatively closed in the $\sigma$-compact set $V$, the image $g(C_g)$ is $\sigma$-compact and hence Borel measurable, and its $t$-slice along the $i_0$-th coordinate is contained in $g_t(C_{g_t})$. By Tonelli's theorem under permutation of the $i_0$-th coordinate, $\mathcal{L}^n(g(C_g)) = \int_{\mathbb{R}} \mathcal{L}^{n-1}(\{y' \in \mathbb{R}^{n-1} : \mathrm{ins}_{i_0}(t, y') \in g(C_g)\})\,dt = 0$.
+
+\emph{Step~3: First-order nonvanishing points $C_f \setminus C_1$.} Second-countability (Lindelof property) reduces $\mathcal{L}^n(f(C_f \setminus C_1)) = 0$ to finding for each $x_0 \in C_f \setminus C_1$ an open neighborhood $W \subseteq U$ with $\mathcal{L}^n(f(C_f \cap W)) = 0$. Since $Df(x_0) \ne 0$, there exist $i_0 \in \{1, \dots, n\}$ and $j_0 \in \{1, \dots, m\}$ with $\partial_{j_0} f_{i_0}(x_0) \ne 0$. Define $\Phi \in C^\infty(U, \mathbb{R}^m)$ by replacing the $1$-st coordinate with $f_{i_0}(x)$ and keeping the coordinates $\{x_j : j \ne j_0\}$ as the remaining $m - 1$ coordinates. Then $D\Phi(x_0)$ is invertible, so by the smooth inverse function theorem $\Phi$ restricts to a $C^\infty$ diffeomorphism from an open neighborhood $W \subseteq U$ of $x_0$ onto an open set $V \subseteq \mathbb{R}^m$. Setting $g = f \circ \Phi^{-1} \in C^\infty(V, \mathbb{R}^n)$, we have $g_{i_0}(z) = z_1$ on $V$ and, by the chain rule, $f(C_f \cap W) = g(C_g)$. Step~2 gives $\mathcal{L}^n(f(C_f \cap W)) = 0$.
+
+\emph{Step~4: Intermediate strata $C_k \setminus C_{k+1}$ ($1 \le k \le m - 1$).} Again it suffices to find for each $x_0 \in C_k \setminus C_{k+1}$ an open neighborhood $W \subseteq U$ with $\mathcal{L}^n(f(C_k \cap W)) = 0$. Since $D^k f(x_0) = 0$ and $D^{k+1} f(x_0) \ne 0$, there exists a scalar $k$-th order partial derivative $h = \partial_{j_1} \dots \partial_{j_k} f_{i_0} \in C^\infty(U, \mathbb{R})$ such that $h(x_0) = 0$, $h(x) = 0$ for every $x \in C_k$, and $\partial_{j_0} h(x_0) \ne 0$ for some $j_0 \in \{1, \dots, m\}$. Forming $\Psi \in C^\infty(U, \mathbb{R}^m)$ with first coordinate $h(x)$ and remaining $m - 1$ coordinates $\{x_j : j \ne j_0\}$, the smooth inverse function theorem provides an open neighborhood $W \subseteq U$ of $x_0$ mapped diffeomorphically by $\Psi$ onto an open set $V \subseteq \mathbb{R}^m$. For every $x \in C_k \cap W$, we have $\Psi(x) = (0, u) \in V_0 = \{u \in \mathbb{R}^{m-1} : (0, u) \in V\}$ and $D(f \circ \Psi^{-1})(0, u) = Df(x) \circ D\Psi(x)^{-1}$ is not surjective; a fortiori, the slice map $g_0(u) = (f \circ \Psi^{-1})(0, u)$ on $V_0 \subseteq \mathbb{R}^{m-1}$ has non-surjective derivative at $u$ (indeed, since $x \in C_1$, $Df(x) = 0$ and therefore $Dg_0(u) = 0$, while $n \ge 1$). Thus $f(C_k \cap W) \subseteq g_0(C_{g_0})$, and the induction hypothesis on $V_0 \subseteq \mathbb{R}^{m-1}$ gives $\mathcal{L}^n(f(C_k \cap W)) = 0$. Taking the union over all pieces proves $\mathcal{L}^n(f(C_f)) = 0$.
+\end{proof}
+
+\begin{corollary}[Front-projection omission for smooth contact mappings] % Corollary 3.2
+Let $k \ge 0$, let $U \subseteq \mathbb{R}^k$ be open, and let $g \in C^\infty(U, \mathbb{R}^5 \times \mathbb{R}^5 \times \mathbb{R})$ satisfy the contact condition at every $q \in U$. Let $V \subseteq \mathbb{R}^6$ be open and let $\Psi \in C^\infty(V, \mathbb{R}^6)$ satisfy $(\pi \circ g)(U) \subseteq V$. Then for every $w_0 \in \mathbb{R}^6$ and every $r > 0$, there exists $w \in B_\infty(w_0, r) \subseteq \mathbb{R}^6$ such that $w \notin (\Psi \circ \pi \circ g)(U)$.
+\end{corollary}
+
+\begin{proof}
+Put $F = \Psi \circ \pi \circ g \in C^\infty(U, \mathbb{R}^6)$. For every $q \in U$, writing $g = (g_x, g_y, g_z)$, the contact condition $Dg_z(q)[v] = \sum_{i=1}^5 g_{y,i}(q)\,Dg_{x,i}(q)[v]$ exhibits $D(\pi \circ g)(q) : \mathbb{R}^k \to \mathbb{R}^6$ as the composite $L_q \circ Dg_x(q)$, where $L_q : \mathbb{R}^5 \to \mathbb{R}^6$ is the linear map $u \mapsto (u, \sum_{i=1}^5 g_{y,i}(q) u_i)$. Hence $DF(q) = (D\Psi(\pi(g(q))) \circ L_q) \circ Dg_x(q)$ factors through $\mathbb{R}^5$ and cannot be surjective onto $\mathbb{R}^6$ (its range has dimension at most $5 < 6$). Thus $C_F = U$, so $\mathcal{L}^6(F(U)) = 0$ by Theorem~3.1. Since $\mathcal{L}^6(B_\infty(w_0, r)) > 0$, the ball $B_\infty(w_0, r)$ cannot be contained in $F(U)$.
+\end{proof}
+
+\section{Smoothed Hopf Suspension, Self-Similar Cantor Iteration, and Smooth Extension Reduction}
+
+\subsection{The quaternionic Hopf map, its smoothed suspension, and multi-punctured axis interpolation}
+
+Identify the quaternion algebra $\mathbb{H}$ with $\mathbb{R}^4$, equipped with multiplication and conjugation
+\[
+a b = \begin{pmatrix} a_0 b_0 - a_1 b_1 - a_2 b_2 - a_3 b_3 \\ a_0 b_1 + a_1 b_0 + a_2 b_3 - a_3 b_2 \\ a_0 b_2 - a_1 b_3 + a_2 b_0 + a_3 b_1 \\ a_0 b_3 + a_1 b_2 - a_2 b_1 + a_3 b_0 \end{pmatrix}, \qquad \bar{a} = \begin{pmatrix} a_0 \\ -a_1 \\ -a_2 \\ -a_3 \end{pmatrix},
+\]
+so $|ab|_2^2 = |a|_2^2 |b|_2^2$, $(ab)c = a(bc)$, $\overline{ab} = \bar{b}\bar{a}$, and $\bar{a} a = a \bar{a} = (|a|_2^2, 0, 0, 0)$. Split $q \in \mathbb{R}^8$ as $q = (q^{(1)}, q^{(2)}) \in \mathbb{H} \times \mathbb{H}$ and define the quadratic and normalized \emph{quaternionic Hopf maps}~\cite{ref11} by
+\[
+Q_{\mathbb{H}}(q) = \bigl(2 q^{(1)} \overline{q^{(2)}},\; |q^{(1)}|_2^2 - |q^{(2)}|_2^2\bigr) \in \mathbb{R}^4 \times \mathbb{R} = \mathbb{R}^5, \qquad h_{\mathbb{H}}(q) = \frac{1}{|q|_2^2}\,Q_{\mathbb{H}}(q).
+\]
+
+By multiplicativity of the quaternionic norm,
+\[
+|Q_{\mathbb{H}}(q)|_2^2 = 4 |q^{(1)}|_2^2 |q^{(2)}|_2^2 + \bigl(|q^{(1)}|_2^2 - |q^{(2)}|_2^2\bigr)^2 = \bigl(|q^{(1)}|_2^2 + |q^{(2)}|_2^2\bigr)^2 = |q|_2^4,
+\]
+so $h_{\mathbb{H}} \in C^\infty(\mathbb{R}^8 \setminus \{0\}, S^4)$ satisfies $\|h_{\mathbb{H}}(q)\|_2 = 1$ for every $q \ne 0$ and $h_{\mathbb{H}}(c q) = h_{\mathbb{H}}(q)$ for every $c \in \mathbb{R} \setminus \{0\}$.
+
+To suspend $h_{\mathbb{H}}$ smoothly to a $0$-homogeneous map $\Sigma : \mathbb{R}^9 \setminus \{0\} \to S^5$, write $q = (u, q_9) \in \mathbb{R}^8 \times \mathbb{R}$, set $\mu_{\mathrm{s}}(s) = \sigma_{1/10, 1/5}(s)\,s$, and define
+\[
+\Sigma(u, q_9) = \left(\mu_{\mathrm{s}}\left(\frac{\|u\|_2}{\|q\|_2}\right) h_{\mathbb{H}}(u),\; \mathrm{sgn}^+(q_9)\,\sqrt{1 - \mu_{\mathrm{s}}\left(\frac{\|u\|_2}{\|q\|_2}\right)^2}\right) \in \mathbb{R}^5 \times \mathbb{R} = \mathbb{R}^6.
+\]
+
+\begin{lemma}[Properties of the smoothed suspension $\Sigma$] % Lemma 4.1
+\leavevmode
+\begin{enumerate}
+\item We have $\Sigma \in C^\infty(\mathbb{R}^9 \setminus \{0\}, S^5)$, $\|\Sigma(q)\|_2 = 1$ for all $q \ne 0$, and $\Sigma(c q) = \Sigma(q)$ for all $c > 0$.
+\item If $\|u\|_2 / \|q\|_2 \le 1/10$, then $\Sigma(q) = (0, \mathrm{sgn}^+(q_9))$; if $\|u\|_2 / \|q\|_2 \ge 1/5$, then $\Sigma(q) = \frac{1}{\|q\|_2}(\|u\|_2 h_{\mathbb{H}}(u), q_9)$. In particular, $\Sigma(u, 0) = (h_{\mathbb{H}}(u), 0)$ for every $u \in \mathbb{R}^8 \setminus \{0\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For $q \ne 0$, put $s = \|u\|_2 / \|q\|_2 \in [0, 1]$; then $0 \le \mu_{\mathrm{s}}(s) \le s \le 1$. If $s < 1/10$, then $\mu_{\mathrm{s}}(s) = 0$ and $q_9 \ne 0$, so $\Sigma$ is locally constant at $(0, \pm 1)$ and has unit norm. If $s \ge 1/10$, then $u \ne 0$, $\|h_{\mathbb{H}}(u)\|_2 = 1$, and $|\Sigma(q)|_2^2 = \mu_{\mathrm{s}}(s)^2 + (1 - \mu_{\mathrm{s}}(s)^2) = 1$. If $1/10 \le s < 1/2$, then $q_9 \ne 0$ and $1 - \mu_{\mathrm{s}}(s)^2 \ge 1 - s^2 > 3/4 > 0$, so both $\mu_{\mathrm{s}}(s) h_{\mathbb{H}}(u)$ and $\mathrm{sgn}^+(q_9)\sqrt{1 - \mu_{\mathrm{s}}(s)^2}$ are $C^\infty$ near $q$. If $s \ge 1/5$ (which covers $s \ge 1/2$), then $\sigma_{1/10, 1/5}(s) = 1$, $\mu_{\mathrm{s}}(s) = s$, and $\mathrm{sgn}^+(q_9)\sqrt{1 - s^2} = \mathrm{sgn}^+(q_9)|q_9|/\|q\|_2 = q_9/\|q\|_2$, which is $C^\infty$ near $q$ because $u \ne 0$ and $q \ne 0$. Positive $0$-homogeneity is immediate.
+\end{proof}
+
+Next, to replicate $\Sigma$ across $N$ small punctures inside the unit ball of $\mathbb{R}^9$ without changing the topological degree of the vertical slice, we place all $N$ punctures along the $q_9$-axis, where the horizontal coordinate $u \in \mathbb{R}^8$ is shared. Fix $r_1 > 0$ and points $t_0, \dots, t_{N-1} \in \mathbb{R}$ with $|t_\ell| + 2 r_1 \le 5/8$ and $|t_{\ell_1} - t_{\ell_2}| \ge 4 r_1$ for $\ell_1 \ne \ell_2$. Set $c_\ell^{(9)} = (0, t_\ell) \in \mathbb{R}^9$ and $c_\ell^{(6)} = (0, t_\ell) \in \mathbb{R}^6$, and define $A_{t, r_1} : \mathbb{R}^9 \to \mathbb{R}^6$ by
+\[
+A_{\mathrm{base}}(u, q_9) = \left(\frac{\sigma_{r_1/20, r_1/10}(\|u\|_2)}{\|u\|_2}\,Q_{\mathbb{H}}(u),\; q_9\right),
+\]
+\[
+A_{t, r_1}(q) = A_{\mathrm{base}}(q) + \sigma_{3/4, 7/8}(\|q\|_2)\bigl(\|q\|_2 \Sigma(q) - A_{\mathrm{base}}(q)\bigr)
+\]
+\[
+\qquad + \sum_{\ell=0}^{N-1} \bigl(1 - \sigma_{5 r_1 / 4, 3 r_1 / 2}(\|q - c_\ell^{(9)}\|_2)\bigr)\bigl(c_\ell^{(6)} + \|q - c_\ell^{(9)}\|_2 \Sigma(q - c_\ell^{(9)}) - A_{\mathrm{base}}(q)\bigr).
+\]
+
+\begin{lemma}[Multi-punctured axis Hopf interpolation] % Lemma 4.2
+Under the above hypotheses on $t_0, \dots, t_{N-1}$ and $r_1 > 0$, set $\Omega = \{q \in \mathbb{R}^9 : \|q\|_2 < 3/2 \text{ and } \|q - c_\ell^{(9)}\|_2 > \frac{3}{4}r_1 \text{ for all } \ell\}$. Then:
+\begin{enumerate}
+\item $A_{t, r_1} \in C^\infty(\Omega, \mathbb{R}^6)$.
+\item For $7/8 \le \|q\|_2 < 3/2$, we have $A_{t, r_1}(q) = \|q\|_2 \Sigma(q)$.
+\item For every $\ell$ and every $q$ with $\frac{3}{4} r_1 < \|q - c_\ell^{(9)}\|_2 \le \frac{5}{4} r_1$, we have $A_{t, r_1}(q) = c_\ell^{(6)} + \|q - c_\ell^{(9)}\|_2 \Sigma(q - c_\ell^{(9)})$.
+\item For every $q$ with $\|q\|_2 \le 1$ and $\|q - c_\ell^{(9)}\|_2 \ge r_1$ for all $\ell$, we have $\|A_{t, r_1}(q)\|_2 \le 1$ and $\|A_{t, r_1}(q) - c_\ell^{(6)}\|_2 \ge \frac{9}{10} r_1$ for all $\ell$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Observe first that $A_{\mathrm{base}} \in C^\infty(\mathbb{R}^9, \mathbb{R}^6)$ (it equals $(0, q_9)$ for $\|u\|_2 < r_1/20$) and takes the form $A_{\mathrm{base}}(u, q_9) = (\alpha \|u\|_2 h_{\mathbb{H}}(u), q_9)$ with $\alpha = \sigma_{r_1/20, r_1/10}(\|u\|_2) \in [0, 1]$, so $\|A_{\mathrm{base}}(q)\|_2 \le \|q\|_2$. Moreover, comparing $A_{\mathrm{base}}(q)$ with $A_{\mathrm{full}}(q) = (\|u\|_2 h_{\mathbb{H}}(u), q_9)$ shows $\|A_{\mathrm{full}}(q) - c_\ell^{(6)}\|_2 = \|q - c_\ell^{(9)}\|_2$ and $\|A_{\mathrm{full}}(q) - A_{\mathrm{base}}(q)\|_2 \le (1 - \alpha)\|u\|_2 \le r_1/10$ (since $1 - \alpha = 0$ for $\|u\|_2 \ge r_1/10$), whence $\|A_{\mathrm{base}}(q) - c_\ell^{(6)}\|_2 \ge \|q - c_\ell^{(9)}\|_2 - r_1/10 \ge \frac{9}{10} r_1$ whenever $\|q - c_\ell^{(9)}\|_2 \ge r_1$.
+
+Next, if $\|q - c_\ell^{(9)}\|_2 < 2 r_1$, then $\|q\|_2 \le |t_\ell| + \|q - c_\ell^{(9)}\|_2 < 5/8 < 3/4$ (so the outer cutoff vanishes) and for any $\ell' \ne \ell$ we have $\|q - c_{\ell'}^{(9)}\|_2 \ge |t_\ell - t_{\ell'}| - \|q - c_\ell^{(9)}\|_2 > 2 r_1 > \frac{3}{2} r_1$ (so every other inner cutoff vanishes). Assertions (1), (2), and (3) follow immediately.
+
+For (4), notice that for any $p = (u, p_9) \ne 0$ sharing the horizontal part $u$, if $\|u\|_2 \ge r_1/10$ and $\|u\|_2 / \|p\|_2 \ge 1/5$, then $\alpha = 1$ and Lemma~4.1(2) gives $\|p\|_2 \Sigma(p) = (\|u\|_2 h_{\mathbb{H}}(u), p_9)$.
+\begin{itemize}
+\item Suppose first that $\|q - c_{\ell_0}^{(9)}\|_2 < \frac{3}{2} r_1$ for some (necessarily unique) $\ell_0$. Put $r_{\ell_0} = \|q - c_{\ell_0}^{(9)}\|_2 \in [r_1, \frac{3}{2} r_1)$ and $w = 1 - \sigma_{5 r_1/4, 3 r_1/2}(r_{\ell_0}) \in [0, 1]$; then $A_{t, r_1}(q) = (1 - w) A_{\mathrm{base}}(q) + w(c_{\ell_0}^{(6)} + r_{\ell_0} \Sigma(q - c_{\ell_0}^{(9)}))$, which has norm at most $\max\{\|q\|_2, |t_{\ell_0}| + r_{\ell_0}\} \le 1$. For $\ell \ne \ell_0$, since both $\|A_{\mathrm{base}}(q) - c_{\ell_0}^{(6)}\|_2 \le r_{\ell_0}$ and $\|r_{\ell_0} \Sigma(q - c_{\ell_0}^{(9)})\|_2 = r_{\ell_0}$, convexity yields $\|A_{t, r_1}(q) - c_{\ell_0}^{(6)}\|_2 \le r_{\ell_0} < \frac{3}{2} r_1$, so $\|A_{t, r_1}(q) - c_\ell^{(6)}\|_2 \ge 4 r_1 - \frac{3}{2} r_1 = \frac{5}{2} r_1 > \frac{9}{10} r_1$. For $\ell = \ell_0$: if $\|u\|_2 / r_{\ell_0} \ge 1/5$, then $\|u\|_2 \ge r_1/5 > r_1/10$, so $c_{\ell_0}^{(6)} + r_{\ell_0} \Sigma(q - c_{\ell_0}^{(9)}) = A_{\mathrm{base}}(q)$ and $A_{t, r_1}(q) = A_{\mathrm{base}}(q)$ has distance at least $\frac{9}{10} r_1$ from $c_{\ell_0}^{(6)}$; if $\|u\|_2 / r_{\ell_0} < 1/5$, then $z_0 = q_9 - t_{\ell_0}$ satisfies $|z_0| = \sqrt{r_{\ell_0}^2 - |u|_2^2} \ge \sqrt{\frac{24}{25}} r_1 > \frac{9}{10} r_1$, while $\mu = \mu_{\mathrm{s}}(\|u\|_2 / r_{\ell_0}) \in [0, \|u\|_2 / r_{\ell_0}]$ gives $r_{\ell_0} \sqrt{1 - \mu^2} \ge |z_0|$, so the last coordinate of $A_{t, r_1}(q) - c_{\ell_0}^{(6)}$ is $(1 - w) z_0 + w\,\mathrm{sgn}^+(z_0)\,r_{\ell_0}\sqrt{1 - \mu^2}$, which has the same sign as $z_0$ and absolute value at least $|z_0| \ge \frac{9}{10} r_1$.
+\item Suppose next that $\|q - c_\ell^{(9)}\|_2 \ge \frac{3}{2} r_1$ for all $\ell$. Then $A_{t, r_1}(q) = (1 - w) A_{\mathrm{base}}(q) + w \|q\|_2 \Sigma(q)$ with $w = \sigma_{3/4, 7/8}(\|q\|_2) \in [0, 1]$, which has norm at most $\|q\|_2 \le 1$. Fix $\ell$. If $\|q\|_2 \le 3/4$, then $w = 0$ and $\|A_{\mathrm{base}}(q) - c_\ell^{(6)}\|_2 \ge \frac{9}{10} r_1$. Assume $\|q\|_2 > 3/4$. Note $2 r_1 \le 5/8$, so $r_1 \le 5/16$ and $r_1/10 < 3/20 = \frac{1}{5} \cdot \frac{3}{4}$. Thus if $\|u\|_2 / \|q\|_2 \ge 1/5$, then $\|u\|_2 > r_1/10$, $\|q\|_2 \Sigma(q) = A_{\mathrm{base}}(q)$, and $\|A_{t, r_1}(q) - c_\ell^{(6)}\|_2 \ge \frac{9}{10} r_1$. If $\|u\|_2 / \|q\|_2 < 1/5$, then $|q_9| = \sqrt{\|q\|_2^2 - |u|_2^2} \ge \frac{\sqrt{24}}{5} \cdot \frac{3}{4} > \frac{18}{25}$ and $\|q\|_2 \sqrt{1 - \mu_{\mathrm{s}}(\|u\|_2 / \|q\|_2)^2} \ge \frac{3}{4} \cdot \frac{24}{25} = \frac{18}{25}$, so the last coordinate of $A_{t, r_1}(q)$ has the same sign as $q_9$ and absolute value at least $18/25$, while $|t_\ell| \le \frac{5}{8} - 2 r_1$; hence $|(A_{t, r_1}(q) - c_\ell^{(6)})_6| \ge \frac{18}{25} - \frac{5}{8} + 2 r_1 > r_1 > \frac{9}{10} r_1$.
+\end{itemize}
+\end{proof}
+
+\subsection{Ambient ball-alignment diffeomorphisms and the self-similar block map}
+
+To transport $N$ disjoint balls centered on the cube grid in $\mathbb{R}^9$ to the axis balls centered at $c_\ell^{(9)}$, and in $\mathbb{R}^6$ to transport the axis balls centered at $c_\ell^{(6)}$ to the stack centers $c_\ell = (a_\ell, \ell + \frac{1}{2})$, we construct compactly supported isotopic-to-identity diffeomorphisms by composing elementary localized translation and homothety flows.
+
+\begin{lemma}[Ambient ball-alignment diffeomorphism] % Lemma 4.3
+Let $d \ge 2$, $N \ge 1$, $R > 0$, $\rho > 0$, and let $p_0, \dots, p_{N-1}, c_0, \dots, c_{N-1} \in \mathbb{R}^d$ satisfy $\|p_\ell\|_2 + 2\rho \le R$, $\|p_{\ell_1} - p_{\ell_2}\|_2 \ge 4\rho$ for $\ell_1 \ne \ell_2$, $\|c_\ell\|_2 < R$, $c_{\ell_1} \ne c_{\ell_2}$ for $\ell_1 \ne \ell_2$, and $p_i \ne c_j$ for all $i, j$. Then there exists $r_0 > 0$ such that for every $0 < r \le r_0$ there is a bijective $C^\infty$ map $G : \mathbb{R}^d \to \mathbb{R}^d$ satisfying $G(x) = x$ for $\|x\|_2 \ge R$ and
+\[
+G(x) = c_\ell + \frac{r}{\rho}\,(x - p_\ell) \qquad \text{whenever } \|x - p_\ell\|_2 \le \frac{3}{2}\rho.
+\]
+\end{lemma}
+
+\begin{proof}
+First observe that if $v \in C^\infty(\mathbb{R}^d, \mathbb{R}^d)$ is $\frac{1}{2}$-Lipschitz ($\|v(x) - v(y)\|_\infty \le \frac{1}{2}\|x - y\|_\infty$), then $x \mapsto x + v(x)$ is bijective on $\mathbb{R}^d$ (for each $y \in \mathbb{R}^d$, the contraction $x \mapsto y - v(x)$ on $\mathbb{R}^d$ has a unique fixed point obtained as the limit of $x_{k+1} = y - v(x_k)$). We construct $G = T_1 \circ T_0$ in two steps.
+\begin{enumerate}
+\item \emph{Multi-point localized translation inside $B_2(0, R)$.} Given any two points $a, b \in B_2(0, R)$ and any finite obstacle set $S \subset \mathbb{R}^d \setminus \{a, b\}$, because $d \ge 2$, choosing a unit vector $v_0 \in \mathbb{R}^d$ orthogonal to $b - a$ (when $a \ne b$, or arbitrary when $a = b$), the broken segments $[a, \frac{1}{2}(a + b) + \tau v_0]$ and $[\frac{1}{2}(a + b) + \tau v_0, b]$ are disjoint for distinct small parameters $\tau \in \mathbb{R}$ (away from $a$ and $b$), so some small $\tau$ yields a midpoint $w \in B_2(0, R)$ and a margin $\delta > 0$ such that both $[a, w]$ and $[w, b]$ lie in $B_2(0, R - \delta)$ and at Euclidean distance at least $\delta$ from every point of $S$. Along any single segment $[x_1, x_2]$ with parameter $\eta = \delta/2 > 0$, define the smooth bump $\chi(x) = 1 - \sigma_{(\eta/2)^2, \eta^2}(\|x\|_2^2)$, which equals $1$ on $\overline{B}_2(0, \eta/2)$, vanishes outside $B_2(0, \eta)$, and is $L_\chi$-Lipschitz. Choosing an integer $M \ge 1$ with $L_\chi \|x_2 - x_1\|_\infty / M \le 1/2$, the $M$-fold composition of $x \mapsto x + \chi(x - z_k)\frac{x_2 - x_1}{M}$ (for $z_k = x_1 + \frac{k}{M}(x_2 - x_1)$, $0 \le k < M$) is a bijective $C^\infty$ map that fixes every point at distance at least $\eta$ from $[x_1, x_2]$ and sends $x \mapsto x + (x_2 - x_1)$ on $\overline{B}_2(x_1, \eta/2)$. By induction on $N$ (sliding $p_\ell$ to $w$ and $w$ to $c_\ell$ while keeping the remaining $p_j$, $c_j$, and accumulated obstacles fixed, which never collide because the $p_i$ are distinct, the $c_j$ are distinct, and $p_i \ne c_j$), there exists $r_1 > 0$ such that for every $0 < \widetilde{r} \le r_1$ there is a bijective $C^\infty$ map $T_1 : \mathbb{R}^d \to \mathbb{R}^d$ satisfying $T_1(x) = x$ for $\|x\|_2 \ge R$ and $T_1(x) = x + (c_\ell - p_\ell)$ for $\|x - p_\ell\|_2 \le \widetilde{r}$.
+\item \emph{Localized radial shrinkage centered at each $p_\ell$.} Set $r_0 = \min\{\frac{1}{2}\rho, \frac{2}{3} r_1\} > 0$. For any $0 < r \le r_0$, put $\kappa = r/\rho \in (0, 1)$ and select $T_1$ from step 1 with $\widetilde{r} = \frac{3}{2} r \le r_1$. Around each center $p_\ell$, set $\phi(s) = \kappa + (1 - \kappa)\,\sigma_{3\rho/2, 7\rho/4}(s)$ and $S_\ell(x) = p_\ell + \phi(\|x - p_\ell\|_2)\,(x - p_\ell)$. Because $1 - \kappa > 0$ and $\sigma_{3\rho/2, 7\rho/4}$ is smooth and nondecreasing on $\mathbb{R}$, the radial profile $s \mapsto s\,\phi(s)$ is strictly increasing on $[0, \infty)$ with values $0$ at $0$ and $s$ for $s \ge \frac{7}{4}\rho$, so $S_\ell$ is a bijective $C^\infty$ map of $\mathbb{R}^d$ satisfying $S_\ell(x) = p_\ell + \kappa(x - p_\ell)$ for $\|x - p_\ell\|_2 \le \frac{3}{2}\rho$ and $S_\ell(x) = x$ for $\|x - p_\ell\|_2 \ge 2\rho$. Since the balls $B_2(p_\ell, 2\rho)$ are pairwise disjoint (as $\|p_{\ell_1} - p_{\ell_2}\|_2 \ge 4\rho$) and contained in $B_2(0, R)$ (as $\|p_\ell\|_2 + 2\rho \le R$), the composite $T_0 = S_{N-1} \circ \dots \circ S_0$ is a bijective $C^\infty$ map equal to the identity on $\{\|x\|_2 \ge R\}$ and equal to $p_\ell + \frac{r}{\rho}(x - p_\ell) \in \overline{B}_2(p_\ell, \frac{3}{2} r)$ on each $\overline{B}_2(p_\ell, \frac{3}{2}\rho)$. Then $G = T_1 \circ T_0$ satisfies all conclusions.
+\end{enumerate}
+\end{proof}
+
+We now assemble the self-similar contact block map with our explicit numerical parameters:
+\[
+s = 41, \quad \lambda = 2^{-41}, \quad L = 5(2^{41} - 1) + 1, \quad S = 2^{83}, \quad N = S L^5, \quad K = 2^{35}, \quad \rho = \frac{1}{16 K} = 2^{-39}.
+\]
+
+\begin{proposition}[Existence of the self-similar contact block map] % Proposition 4.4
+With the above parameters, we have $N \ge 8$, $0 < \lambda \le 1/2$, $0 < \rho \le 1/16$, $\lambda / \rho = 1/4$, and $N \le K^9$, and there exist $a_0, \dots, a_{N-1} \in \mathbb{R}^5$, $\mu_0, \dots, \mu_{N-1} \in \mathbb{R}$, $p_0^*, \dots, p_{N-1}^* \in \mathbb{R}^9$, and a mapping $B : \mathbb{R}^9 \to \mathbb{R}^{11}$ such that:
+\begin{enumerate}
+\item For every $0 \le \ell < N$, $\|a_\ell\|_\infty \le 5/2$, $0 < \mu_\ell \le \frac{1}{2}\lambda^2$, $\|p_\ell^*\|_2 + 2\rho \le 1/2$, and $\|p_{\ell_1}^* - p_{\ell_2}^*\|_2 \ge 4\rho$ whenever $\ell_1 \ne \ell_2$.
+\item For every $q \in \mathbb{R}^9$ satisfying $\|q - p_\ell^*\|_2 > \frac{4}{5}\rho$ for all $\ell$, $B$ is of class $C^2$ and contact at $q$.
+\item For every $q \in \mathbb{R}^9$ with $\|q\|_2 \ge 7/8$, $B(q) = P(\Sigma(q))$.
+\item For every $0 \le \ell < N$ and every $q \in \mathbb{R}^9$ with $\frac{4}{5}\rho < \|q - p_\ell^*\|_2 \le \frac{5}{4}\rho$,
+\[
+B(q) = \mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell}\left(P\bigl(\Sigma(q - p_\ell^*)\bigr)\right).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Note $S^{-1} = 2^{-83} = \frac{1}{2}\lambda^2$, $\lambda/\rho = 2^{-41}/2^{-39} = 1/4$, and $L = 5 \cdot 2^{41} - 4 < 8 \cdot 2^{41} = 2^{44}$, so $N = 2^{83} L^5 < 2^{83 + 220} = 2^{303} < 2^{315} = (2^{35})^9 = K^9$, while both $K$ and $S$ (hence $N$) are even. Fix a bijection $e_N : \{0, \dots, N-1\} \to \{0, \dots, S-1\} \times \{0, \dots, L-1\}^5$, write $e_N(\ell) = (\tau(\ell), \kappa(\ell))$, and set
+\[
+(a_\ell)_i = \lambda\left(\kappa(\ell)_i - \tfrac{5}{2}(2^{41} - 1)\right), \qquad \mu_\ell = \frac{1}{S} \prod_{i=1}^5 c_{41, \kappa(\ell)_i}.
+\]
+
+By Lemma~2.1(3), $\|a_\ell\|_\infty \le \frac{5}{2}(1 - \lambda) \le \frac{5}{2}$, $0 < \mu_\ell \le S^{-1} = \frac{1}{2}\lambda^2$, and $\Phi(x) = \sum_{\ell=0}^{N-1} \mu_\ell \Phi(\lambda^{-1}(x - a_\ell))$ for all $x \in \mathbb{R}^5$. Fix also a bijection $e_9 : \{0, \dots, K^9 - 1\} \to \{0, \dots, K-1\}^9$ and define the cube-grid centers
+\[
+(p_\ell^*)_i = -\frac{1}{8} + \frac{e_9(\ell)_i + 1/2}{4 K} \qquad (0 \le \ell < N,\; 1 \le i \le 9).
+\]
+
+Then $\|p_\ell^*\|_\infty \le 1/8$, so $\|p_\ell^*\|_2 \le \sqrt{9}\,\|p_\ell^*\|_\infty \le 3/8$ and $\|p_\ell^*\|_2 + 2\rho \le 3/8 + 1/8 = 1/2$; for $\ell_1 \ne \ell_2$, some coordinate $i$ has $|e_9(\ell_1)_i - e_9(\ell_2)_i| \ge 1$, giving $\|p_{\ell_1}^* - p_{\ell_2}^*\|_2 \ge (4 K)^{-1} = 4\rho$.
+
+Define the axis parameters $t_\ell = \frac{\ell + 1}{2(N + 1)} \in (0, 1/2]$ and points $c_\ell^{(9)} = (0, t_\ell) \in \mathbb{R}^9$, $c_\ell^{(6)} = (0, t_\ell) \in \mathbb{R}^6$, with $|t_{\ell_1} - t_{\ell_2}| \ge \frac{1}{2(N+1)}$ for $\ell_1 \ne \ell_2$. Note that $p_i^* \ne c_j^{(9)}$ for all $i, j$: indeed $(p_i^*)_1 = 0$ would mean $2 e_9(i)_1 + 1 = K$, impossible since $K = 2^{35}$ is even. Applying Lemma~4.3 in $\mathbb{R}^9$ with $R = 7/8$ and picking $r_1 = \min\{r_0, \frac{1}{16(N+1)}\}$ gives a bijective $C^\infty$ map $G_1 : \mathbb{R}^9 \to \mathbb{R}^9$ with $G_1(q) = q$ for $\|q\|_2 \ge 7/8$ and $G_1(q) = c_\ell^{(9)} + \frac{r_1}{\rho}(q - p_\ell^*)$ for $\|q - p_\ell^*\|_2 \le \frac{3}{2}\rho$, while $t_\ell + 2 r_1 \le \frac{1}{2} + \frac{1}{8} = \frac{5}{8}$ and $4 r_1 \le \frac{1}{4(N+1)} < |t_{\ell_1} - t_{\ell_2}|$.
+
+Next, for each stack center $c_\ell = (a_\ell, \ell + \frac{1}{2}) \in \mathbb{R}^6$, we have $\|c_\ell\|_2 \le \sqrt{5(5/2)^2 + (N - 1/2)^2} \le N + 6$, so $\|(4N)^{-1} c_\ell\|_2 \le \frac{N+6}{4N} < \frac{3}{4} \cdot \frac{7}{8}$ (as $N \ge 8$). Moreover, $c_i^{(6)} \ne (4N)^{-1} c_j$ for all $i, j$: equating the sixth coordinates would give $4 N (i + 1) = (2j + 1)(N + 1)$, impossible since $N$ is even and hence $N + 1$ and $2j + 1$ are both odd while $4 N (i + 1)$ is even. Applying Lemma~4.3 in $\mathbb{R}^6$ with $R = 7/8$, radius $r_1$, and targets $(4N)^{-1} c_\ell$, picking $r_2 = \min\{r_0', \frac{\lambda}{80 N}\}$, and setting $G_2(v) = 4 N G_{2,0}(v)$ yields a bijective $C^\infty$ map $G_2 : \mathbb{R}^6 \to \mathbb{R}^6$ with $G_2(v) = 4 N v$ for $\|v\|_2 \ge 7/8$ and $G_2(v) = c_\ell + \frac{4 N r_2}{r_1}(v - c_\ell^{(6)})$ for $\|v - c_\ell^{(6)}\|_2 \le \frac{3}{2} r_1$.
+
+Introduce the smooth outer transition $\Theta_N : \mathbb{R}^6 \to \mathbb{R}^6$,
+\[
+\Theta_N(y) = \bigl(1 - \sigma_{2N, 3N}(\|y\|_2)\bigr) y + \sigma_{2N, 3N}(\|y\|_2)\,\mathcal{E}_N(y),
+\]
+which belongs to $C^\infty(\mathbb{R}^6, \mathbb{R}^6)$ (it equals $y$ for $\|y\|_2 \le 2N$ and $\mathcal{E}_N(y)$ for $\|y\|_2 \ge 3N$) and avoids every hole center $c_\ell$ when $\|y\|_2 > 2N$: indeed, for $2N < \|y\|_2$, if $|y_6|/\|y\|_2 \ge 3/5$ then $\mathcal{E}_N(y)_6 = \frac{N}{2} + 2N \frac{y_6}{\|y\|_2}$ lies outside $(0, N)$ and has the same sign relative to $N/2$ as $y_6$ (which satisfies $|y_6| > \frac{6}{5} N > N$), so the convex combination $\Theta_N(y)_6$ also lies outside $[0, N]$ whereas $(c_\ell)_6 = \ell + \frac{1}{2} \in (0, N)$; if $|y_6|/\|y\|_2 < 3/5$, then $\|y'\|_2 = \sqrt{\|y\|_2^2 - y_6^2} > \frac{4}{5}\|y\|_2$, so $\Theta_N(y)'$ is a positive scalar multiple of $y'$ with Euclidean norm $((1 - \sigma)\|y\|_2 + 8\sigma)\frac{\|y'\|_2}{\|y\|_2} > 8 \cdot \frac{4}{5} = \frac{32}{5} > \sqrt{5} \cdot \frac{5}{2} \ge \|a_\ell\|_2$, whence $\Theta_N(y)' \ne a_\ell$.
+
+Finally, define $\mathrm{core}(q) = \Theta_N(G_2(A_{t, r_1}(G_1(q))))$ and
+\[
+B(q) = \begin{cases} \mathcal{S}(\mathrm{core}(q)), & \|q\|_2 < 5/4, \\ P(\Sigma(q)), & \|q\|_2 \ge 5/4. \end{cases}
+\]
+\begin{itemize}
+\item If $\|q\|_2 \ge 7/8$ (and $\|q\|_2 < 5/4$), then $G_1(q) = q$, $A_{t, r_1}(q) = \|q\|_2 \Sigma(q)$ (Lemma~4.2(2)), $\|A_{t, r_1}(q)\|_2 = \|q\|_2 \ge 7/8$, $G_2(A_{t, r_1}(q)) = 4 N \|q\|_2 \Sigma(q)$ (which has norm $\ge \frac{7}{2} N > 3 N$), and $\Theta_N(4 N \|q\|_2 \Sigma(q)) = \mathcal{E}_N(4 N \|q\|_2 \Sigma(q)) = \mathcal{E}_N(\Sigma(q))$, so Proposition~2.5(4) gives $B(q) = \mathcal{S}(\mathcal{E}_N(\Sigma(q))) = P(\Sigma(q))$. This proves (3) and guarantees smooth gluing across $\|q\|_2 = 5/4$.
+\item If $\frac{4}{5}\rho < \|q - p_\ell^*\|_2 \le \frac{5}{4}\rho$, then $\|q\|_2 \le \|p_\ell^*\|_2 + \frac{5}{4}\rho < 1$, $G_1(q) - c_\ell^{(9)} = \frac{r_1}{\rho}(q - p_\ell^*)$ has norm in $(\frac{3}{4} r_1, \frac{5}{4} r_1]$, so by Lemma~4.2(3) and $0$-homogeneity of $\Sigma$, $A_{t, r_1}(G_1(q)) = c_\ell^{(6)} + \frac{r_1}{\rho}\|q - p_\ell^*\|_2 \Sigma(q - p_\ell^*)$; applying $G_2$ gives $c_\ell + \frac{4 N r_2}{\rho}\|q - p_\ell^*\|_2 \Sigma(q - p_\ell^*)$, whose norm is at most $N + 6 + \lambda < 2 N$ (so $\Theta_N$ acts as the identity) and whose distance from $c_\ell$ is $\frac{4 N r_2}{\rho}\|q - p_\ell^*\|_2 \in (0, 4 N \cdot \frac{\lambda}{80 N} \cdot \frac{5}{4}] = (0, \frac{\lambda}{16}] \subseteq (0, \frac{\lambda}{10}]$. Proposition~2.5(3) and $0$-homogeneity of $P$ yield $B(q) = \mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell}(P(\Sigma(q - p_\ell^*)))$, proving (4).
+\item If $\|q - p_\ell^*\|_2 > \frac{4}{5}\rho$ for all $\ell$, then either $\|q\|_2 > 7/8$ (where $B = P \circ \Sigma$ is $C^2$ and contact), or $\frac{4}{5}\rho < \|q - p_\ell^*\|_2 < \frac{5}{4}\rho$ for some $\ell$ (covered by (4)), or $\|q\|_2 \le 7/8$ and $\|q - p_\ell^*\|_2 \ge \rho$ for all $\ell$. In the last case, $G_1(q)$ satisfies $\|G_1(q)\|_2 < 7/8 < 1$ and $\|G_1(q) - c_\ell^{(9)}\|_2 \ge r_1$ for all $\ell$ (by bijectivity of $G_1$), so Lemma~4.2(4) gives $\|A_{t, r_1}(G_1(q)) - c_\ell^{(6)}\|_2 \ge \frac{9}{10} r_1 > 0$ for all $\ell$; by bijectivity of $G_2$, $y = G_2(A_{t, r_1}(G_1(q))) \ne c_\ell$, and hence $\Theta_N(y) \ne c_\ell$ (both for $\|y\|_2 \le 2N$, where $\Theta_N(y) = y$, and for $\|y\|_2 > 2N$, as verified above). Proposition~2.5(2) and the chain rule show that $B$ is $C^2$ and contact at $q$.
+\end{itemize}
+\end{proof}
+
+\subsection{Cantor-set iteration and smooth extension reduction}
+
+Let $\mathcal{W} = \{0, \dots, N-1\}^*$ be the set of finite words $w = (\ell_1, \dots, \ell_m)$ of length $|w| = m \ge 0$. Using the data of Proposition~4.4, define recursively for $w \in \mathcal{W}$:
+\begin{itemize}
+\item $p_{()} = 0 \in \mathbb{R}^9$ and $p_{\ell w} = p_\ell^* + \rho\,p_w$; similarly $a_{()} = 0 \in \mathbb{R}^5$ and $a_{\ell w} = a_\ell + \lambda\,a_w$;
+\item $\mu_{()} = 1$ and $\mu_{\ell w} = \mu_\ell\,\mu_w$;
+\item $G_{(),\varepsilon}(x) = 0$ and $G_{\ell w, \varepsilon}(x) = M_{\ell, \varepsilon}(x) + \mu_\ell\,G_{w, \varepsilon}(\lambda^{-1}(x - a_\ell))$, with $G_w = G_{w, 0}$.
+\end{itemize}
+
+Then $p_{w\ell} = p_w + \rho^{|w|} p_\ell^*$, $a_{w\ell} = a_w + \lambda^{|w|} a_\ell$, $\mu_{w\ell} = \mu_w \mu_\ell$, and $G_{w\ell}(x) = G_w(x) + \mu_w M_\ell(\lambda^{-|w|}(x - a_w))$, so by Lemma~2.2(3) the associated gauge transformations $\mathcal{G}_w = \mathcal{G}_{a_w, \lambda^{|w|}, \mu_w, G_w}$ satisfy the exact cocycle identity
+\[
+\mathcal{G}_w \circ \mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell} = \mathcal{G}_{w\ell}.
+\]
+
+\begin{lemma}[Uniform geometric derivative bounds for $G_w$] % Lemma 4.5
+There exists a constant $C_g \ge 1$ (depending only on $N$ and $\Phi$) such that for every word $w \in \mathcal{W}$, we have $0 < \mu_w \le 2^{-|w|} \lambda^{2|w|}$, $G_w \in C^3(\mathbb{R}^5)$, and for all $x, y \in \mathbb{R}^5$,
+\[
+|G_w(x)| \le 2 C_g, \qquad \|\nabla G_w(x)\|_\infty \le 2 C_g, \qquad \|DG_w(x)\| \le 2 C_g, \qquad \|D(\nabla G_w)(x)\| \le 2 C_g,
+\]
+\[
+|G_w(x) - G_w(y)| \le 2 C_g \|x - y\|_\infty.
+\]
+\end{lemma}
+
+\begin{proof}
+Each $M_\ell$ ($0 \le \ell < N$) belongs to $C^3(\mathbb{R}^5)$ and has compact support, so there is a single constant $C_g \ge 1$ bounding $|M_\ell(x)|$, $\|\nabla M_\ell(x)\|_\infty$, $\|DM_\ell(x)\|$, and $\|D(\nabla M_\ell)(x)\|$ uniformly over all $0 \le \ell < N$ and $x \in \mathbb{R}^5$. Since $0 < \mu_\ell \le \frac{1}{2}\lambda^2$ and $0 < \lambda \le 1/2$, we have $\mu_\ell \le 1/2$, $\mu_\ell / \lambda \le \frac{1}{2}\lambda \le 1/2$, and $\mu_\ell / \lambda^2 \le 1/2$. By induction on $w$, differentiating $G_{\ell w}(x) = M_\ell(x) + \mu_\ell G_w(\lambda^{-1}(x - a_\ell))$ zero, one, and two times gives bounds of the form $C_g(1 - 2^{-|w|}) \cdot 2 \le 2 C_g$ (specifically, if $b_m = C_g \sum_{j=0}^{m-1} 2^{-j} \le 2 C_g$, then $C_g + \frac{1}{2} b_m = b_{m+1}$ for each of $|G_w|$, $\|\nabla G_w\|_\infty$, $\|DG_w\|$, and $\|D(\nabla G_w)\|$). The Lipschitz bound follows from the mean value theorem.
+\end{proof}
+
+\begin{theorem}[Global $C^1$ contact mapping and reduction to smooth extension of $\Sigma$] % Theorem 4.6
+There exist a $C^1$ mapping $f : \mathbb{R}^9 \to \mathbb{R}^{11}$ satisfying the contact condition at every $q \in \mathbb{R}^9$ and a point $p_0 \in \mathbb{R}^9$ such that if $f$ is locally uniformly approximable by $C^\infty$ contact mappings at $p_0$, then there exists $F \in C^\infty(\mathbb{R}^9, \mathbb{R}^6)$ with $\|F(q)\|_2 = 1$ for all $q \in \mathbb{R}^9$ and $F(q) = \Sigma(q)$ for all $q \in S^8$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step~1: Construction and $C^1$ contact regularity of $f$.} Using the block map $B$ of Proposition~4.4, define for each word $w \in \mathcal{W}$ a map $f_w : \mathbb{R}^9 \to \mathbb{R}^{11}$ as follows. Call $q \in \mathbb{R}^9$ an \emph{infinite Cantor point} relative to $w$ if for every $k \ge 1$ there is a word $u \in \mathcal{W}$ of length $k$ with $\|q - p_u\|_2 < \rho^k$; otherwise there is a unique longest (and unique at each length, since the balls $B_2(p_\ell^*, \rho)$ are separated by $\ge 4\rho$) word $u \in \mathcal{W}$ such that either $u = ()$ or $\|q - p_u\|_2 < \rho^{|u|}$, while $\|\rho^{-|u|}(q - p_u) - p_\ell^*\|_2 \ge \rho$ for all $0 \le \ell < N$. Set
+\[
+f_w(q) = \begin{cases}
+  \mathcal{G}_{wu}\left(B\bigl(\rho^{-|u|}(q - p_u)\bigr)\right), & \text{in the stopping-word case}, \\[4pt]
+  \displaystyle\lim_{k \to \infty} \bigl(a_{w u_k}, \nabla G_{w u_k}(a_{w u_k}), G_{w u_k}(a_{w u_k})\bigr), & \text{in the infinite-Cantor case } (\|q - p_{u_k}\|_2 < \rho^k).
+\end{cases}
+\]
+
+More directly, define the nested self-similar recurrence: $f_w(q) = \mathcal{G}_w(B(q))$ if $\|q - p_\ell^*\|_2 \ge \rho$ for all $\ell$; if $\|q - p_\ell^*\|_2 < \rho$ (for the unique such $\ell$), then $f_w(q) = f_{w\ell}(\rho^{-1}(q - p_\ell^*))$, iterating until the first scale $k \ge 0$ that lands outside $\bigcup_\ell B_2(p_\ell^*, \rho)$, and if no such $k$ exists (so $q$ corresponds to a unique infinite sequence $(\ell_1, \ell_2, \dots)$ with $\|q - p_{u_k}\|_2 < \rho^k$ for $u_k = (\ell_1, \dots, \ell_k)$), defining $f_w(q) = \lim_{k \to \infty} Q_{w u_k}$, where $Q_v = (a_v, \nabla G_v(a_v), G_v(a_v))$. This limit exists because Lemma~2.2(4) and Lemma~4.5 give
+\[
+\|Q_{v\ell} - Q_v\|_\infty = \|\mathcal{G}_v(a_\ell, \nabla M_\ell(a_\ell), M_\ell(a_\ell)) - Q_v\|_\infty \le (1 + 2 C_g) \cdot \max\{\tfrac{5}{2}, C_g\} \cdot \lambda^{|v|},
+\]
+which is summable since $0 < \lambda \le 1/2$, and yields a uniform bound $\|f_w(q) - Q_w\|_\infty \le C_0\,\lambda^{|w|}$ for every $w \in \mathcal{W}$ and every $q \in \mathbb{R}^9$ (using also compactness of the perforated ball $D = \{z \in \mathbb{R}^9 : \|z\|_2 \le 1 \text{ and } \|z - p_\ell^*\|_2 \ge \rho \text{ for all } \ell\}$ and outer $0$-homogeneity of $B(z) = P(\Sigma(z))$ to bound $\|B(z)\|_\infty \le C_B$ and $\|DB(z)\| \le C_B$ on $D$). Now put $f = f_{()} : \mathbb{R}^9 \to \mathbb{R}^{11}$.
+
+On each collar $\frac{7}{8}\rho \le \|z - p_\ell^*\|_2 \le \frac{9}{8}\rho$, we have for $\|z - p_\ell^*\|_2 < \rho$ that $\|\rho^{-1}(z - p_\ell^*)\|_2 \ge 7/8$, so every inner sub-ball is avoided (since $\|p_j^*\|_2 + \rho < 1/2 < 7/8$) and by Proposition~4.4(3), the cocycle identity, $0$-homogeneity of $\Sigma$ and $P$, and Proposition~4.4(4),
+\[
+f_{w\ell}(\rho^{-1}(z - p_\ell^*)) = \mathcal{G}_{w\ell}\left(P\bigl(\Sigma(\rho^{-1}(z - p_\ell^*))\bigr)\right) = \mathcal{G}_w\left(\mathcal{G}_{a_\ell, \lambda, \mu_\ell, M_\ell}\bigl(P(\Sigma(z - p_\ell^*))\bigr)\right) = \mathcal{G}_w(B(z)),
+\]
+matching the exterior formula across the entire sphere $\{\|z - p_\ell^*\|_2 = \rho\}$. Hence for every $w \in \mathcal{W}$ and every $z$ with $\|z - p_\ell^*\|_2 \ge \rho$ for all $\ell$, we have $f_w = \mathcal{G}_w \circ B$ in an open neighborhood of $z$, so $f_w$ is $C^2$ and contact at $z$, and when $\|z\|_2 \le 1$, Lemma~2.2(4) gives $\|Df_w(z)\| \le C_1 \lambda^{|w|}$ with $C_1 = (1 + 2 C_g) C_B$. By induction on $|w|$, whenever $\|q - p_w\|_2 < \rho^{|w|}$ we have $f(q) = f_w(\rho^{-|w|}(q - p_w))$.
+
+Let $\mathcal{C} = \{q \in \mathbb{R}^9 : \forall m \ge 0,\; \exists w \in \mathcal{W},\; |w| = m \text{ and } \|q - p_w\|_2 < \rho^m\}$ denote the Cantor set.
+\begin{itemize}
+\item If $q \notin \mathcal{C}$, let $w$ be its stopping word. In a neighborhood of $q$, $f(z) = f_w(\rho^{-|w|}(z - p_w))$, so $f$ is $C^2$ (hence differentiable with continuous $Df$) and contact at $q$. Moreover, for any word $w'$ with $\|q - p_{w'}\|_2 < \rho^{|w'|}$, uniqueness of containing balls implies $|w'| \le |w|$ (and $\|q - p_w\|_2 \le \rho^{|w|}$), so the chain rule and $\lambda/\rho = 1/4$ yield
+\[
+\|Df(q)\| \le \rho^{-|w|} C_1 \lambda^{|w|} = C_1 \left(\frac{\lambda}{\rho}\right)^{|w|} = C_1 4^{-|w|} \le C_1 4^{-|w'|}.
+\]
+\item If $q \in \mathcal{C}$, we show $Df(q) = 0$ (which also implies the contact condition $0 = \sum_{i=1}^5 y_i(q) \cdot 0$ at $q$). Given $\varepsilon > 0$, pick $M \in \mathbb{N}$ with $\frac{24 C_0}{\rho^2} 4^{-M} \le \varepsilon$. For any $h \in \mathbb{R}^9$ with $0 < \|h\|_\infty < \frac{1}{12}\rho^{M+1}$, we have $\|h\|_2 \le 3\|h\|_\infty < \frac{1}{4}\rho^{M+1}$, so there is an integer $m \ge M$ with $\frac{1}{4}\rho^{m+2} \le \|h\|_2 < \frac{1}{4}\rho^{m+1}$ (hence $\|h\|_\infty \ge \frac{1}{12}\rho^{m+2}$). Let $w = w_0 j$ be the word of length $m + 1$ with $\|q - p_w\|_2 < \rho^{m+1}$ (so $|w_0| = m$). Since $p_w = p_{w_0} + \rho^m p_j^*$ and $\|p_j^*\|_2 + \rho < 3/4$, we get $\|q - p_{w_0}\|_2 < \frac{3}{4}\rho^m$ and $\|q + h - p_{w_0}\|_2 < \frac{3}{4}\rho^m + \frac{1}{4}\rho^{m+1} < \rho^m$. Therefore both $q$ and $q + h$ lie in $B_2(p_{w_0}, \rho^m)$, giving
+\[
+\|f(q + h) - f(q)\|_\infty \le \|f(q + h) - Q_{w_0}\|_\infty + \|f(q) - Q_{w_0}\|_\infty \le 2 C_0 \lambda^m = \frac{24 C_0}{\rho^2}\,4^{-m}\left(\frac{\rho^{m+2}}{12}\right) \le \varepsilon\,\|h\|_\infty.
+\]
+\item Finally, $Df$ is continuous at every $q \in \mathcal{C}$: given $\varepsilon > 0$, pick $m$ with $C_1 4^{-m} < \varepsilon$ and let $w$ of length $m$ satisfy $\|q - p_w\|_2 < \rho^m$; for every $q'$ in the open ball $B_2(p_w, \rho^m)$, either $q' \in \mathcal{C}$ (so $\|Df(q')\| = 0 < \varepsilon$) or $q' \notin \mathcal{C}$ (so $\|Df(q')\| \le C_1 4^{-m} < \varepsilon$). Hence $f \in C^1(\mathbb{R}^9, \mathbb{R}^{11})$ is a global contact mapping.
+\end{itemize}
+
+\emph{Step~2: Exact sphere trace and smooth extension reduction near $p_0$.} Fix the index $\ell_0 = 0 \in \{0, \dots, N-1\}$ and define $p_0 = (1 - \rho)^{-1} p_0^* \in \mathbb{R}^9$; since $\|p_0^*\|_2 \le 1/2 - 2\rho < 1 - \rho$, we have $\|p_0\|_2 < 1$. Writing $w^{(m)} = (0, \dots, 0)$ of length $m$, induction shows $p_0 - p_{w^{(m)}} = \rho^m p_0$, and for every $m \ge 0$ and every $q \in S^8$ ($\|q\|_2 = 1$), writing $z = p_0^* + \rho q$ (so $\|z\|_2 < 1$ and $\|z - p_0^*\|_2 = \rho$), we have
+\[
+f\bigl(p_{w^{(m+1)}} + \rho^{m+1} q\bigr) = f_{w^{(m)}}(z) = \mathcal{G}_{w^{(m+1)}}\left(P(\Sigma(q))\right).
+\]
+
+Suppose now that $f$ is locally uniformly approximable by $C^\infty$ contact mappings at $p_0$, with open neighborhood $U \ni p_0$. Pick $r_U > 0$ with $B_\infty(p_0, r_U) \subseteq U$ and choose $m \in \mathbb{N}$ with $3 \rho^m < r_U$. Set $w = w^{(m+1)}$; for every $q \in \mathbb{R}^9$ with $\|q\|_2 < 9/8$, we have
+\[
+\|p_w + \rho^{m+1} q - p_0\|_\infty \le \|p_w + \rho^{m+1} q - p_0\|_2 = \rho^{m+1}\|q - p_0\|_2 < \rho^{m+1}(\tfrac{9}{8} + 1) < 3 \rho^m < r_U,
+\]
+so $p_w + \rho^{m+1} q \in U$. Define the $\varepsilon$-regularized inverse front gauge map $\Phi_{w, \varepsilon} : \mathbb{R}^6 \to \mathbb{R}^6$ by
+\[
+\Phi_{w, \varepsilon}(v', v_6) = \left(\lambda^{-|w|}(v' - a_w),\; \mu_w^{-1}\bigl(v_6 - G_{w, \varepsilon}(v')\bigr)\right).
+\]
+
+By Lemma~2.1(1), $\Phi_{w, \varepsilon} \in C^\infty(\mathbb{R}^6, \mathbb{R}^6)$ for every $\varepsilon > 0$, $(\varepsilon, x) \mapsto G_{w, \varepsilon}(x)$ is continuous on $\mathbb{R} \times \mathbb{R}^5$, and at $\varepsilon = 0$ the continuous bijection $\Phi_{w, 0}$ maps $y_C = (a_w, G_w(a_w))$ to $0$, satisfies $\Phi_{w, 0}(\pi(\mathcal{G}_w(u))) = \pi(u)$ for all $u \in \mathbb{R}^{11}$, and obeys (by Lemma~4.5) $\|\Phi_{w, 0}(u) - \Phi_{w, 0}(v)\|_\infty \le \delta_0$ whenever $\|u - v\|_\infty < \varepsilon_0 = \min\{\frac{1}{2}\lambda^{|w|}\delta_0,\; \frac{1}{2}(1 + 2 C_g)^{-1}\mu_w \delta_0\}$.
+
+Set $\delta_0 = (12000\sqrt{6})^{-1} > 0$ and select a smooth contact map $g \in C^\infty(U, \mathbb{R}^{11})$ with $\sup_{z \in U} \|f(z) - g(z)\|_\infty < \varepsilon_0$. Choose $\eta_y > 0$ such that $\Phi_{w, 0}(B_\infty(y_C, \eta_y)) \subseteq B_\infty(0, \delta_0)$. Applying Corollary~3.2 (with $\Psi = \mathrm{id}_{\mathbb{R}^6}$) to the shifted smooth contact map $g_S(z) = (g_x(z) - a_w, g_y(z), g_z(z) - G_w(a_w))$ on $U$ yields $\Delta y \in B_\infty(0, \eta_y)$ omitted by $\pi \circ g_S$; by bijectivity of $\Phi_{w, 0}$, the point $v_0 = \Phi_{w, 0}(y_C + \Delta y) \in B_\infty(0, \delta_0)$ is omitted by $\Phi_{w, 0} \circ \pi \circ g$ on $U$. Writing $g_L(q) = g(p_w + \rho^{m+1} q)$ on $\{\|q\|_2 < 9/8\}$, the continuous positive function $q \mapsto \|\Phi_{w, 0}(\pi(g_L(q))) - v_0\|_2$ attains a strictly positive minimum $\eta_m > 0$ on the compact ball $K_b = \{\|q\|_2 \le 17/16\}$. Put $\eta_s = \min\{\frac{1}{2}\eta_m, \delta_0\} > 0$; by uniform continuity of $(s, q) \mapsto |G_{w, s}(g_{L, x}(q)) - G_w(g_{L, x}(q))|$ on $[0, 1] \times K_b$, there exists $\varepsilon_* \in (0, 1]$ such that $|G_{w, \varepsilon_*}(g_{L, x}(q)) - G_w(g_{L, x}(q))| < \frac{1}{2}\mu_w \eta_s$ for all $q \in K_b$, and hence $\|\Phi_{w, \varepsilon_*}(\pi(g_L(q))) - \Phi_{w, 0}(\pi(g_L(q)))\|_2 < \eta_s$ on $K_b$.
+
+Now define $\mathrm{raw}(q) = \Phi_{w, \varepsilon_*}(\pi(g_L(q))) - v_0$, which lies in $C^\infty(\{\|q\|_2 < 9/8\}, \mathbb{R}^6)$. For every $q \in K_b$, $\|\mathrm{raw}(q)\|_2 \ge \eta_m - \eta_s \ge \frac{1}{2}\eta_m > 0$, so $\mathrm{raw}(q) \ne 0$. For every $q \in S^8$, since $\Phi_{w, 0}(\pi(f(p_w + \rho^{m+1} q))) = \pi(P(\Sigma(q)))$, we have $\|\Phi_{w, 0}(\pi(g_L(q))) - \pi(P(\Sigma(q)))\|_\infty \le \delta_0$, $\|v_0\|_\infty < \delta_0$, and $\eta_s \le \delta_0$, so $\|\mathrm{raw}(q) - \pi(P(\Sigma(q)))\|_2 < \eta_s + 2\sqrt{6}\,\delta_0 \le 3\sqrt{6}\,\delta_0 = 3/12000 = 1/4000$. By Cauchy--Schwarz and Lemma~2.3(2) applied to $v = \Sigma(q) \in S^5$,
+\[
+\langle \mathrm{raw}(q), \Sigma(q) \rangle = \langle \pi(P(\Sigma(q))), \Sigma(q) \rangle + \langle \mathrm{raw}(q) - \pi(P(\Sigma(q))), \Sigma(q) \rangle > \frac{1}{4000} - \frac{1}{4000} = 0.
+\]
+
+Finally, define the smooth radial clamp $\varphi \in C^\infty(\mathbb{R}^9, \mathbb{R}^9)$ by
+\[
+\varphi(q) = \left(\bigl(1 - \sigma_{1/2, 5/8}(\|q\|_2)\bigr)\frac{4}{3} + \sigma_{1/2, 5/8}(\|q\|_2)\,\frac{1}{\|q\|_2}\right) q,
+\]
+which satisfies $\|\varphi(q)\|_2 \le 17/16$ everywhere (for $\|q\|_2 \le 1/2$, $\|\varphi(q)\|_2 = \frac{4}{3}\|q\|_2 \le \frac{2}{3}$; for $1/2 < \|q\|_2 < 5/8$, $\|\varphi(q)\|_2$ is a convex combination of $\frac{4}{3}\|q\|_2 < \frac{5}{6}$ and $1$; for $\|q\|_2 \ge 5/8$, $\varphi(q) = q/\|q\|_2$ has norm $1$), so $\widetilde{G}(q) = \mathrm{raw}(\varphi(q))$ is $C^\infty$ and nowhere zero on all of $\mathbb{R}^9$, with $\langle \widetilde{G}(q), \Sigma(q) \rangle = \langle \mathrm{raw}(q/\|q\|_2), \Sigma(q/\|q\|_2) \rangle > 0$ whenever $\|q\|_2 \ge 5/8$. Therefore the smooth blend
+\[
+\widetilde{B}(q) = \bigl(1 - \sigma_{3/4, 1}(\|q\|_2)\bigr)\widetilde{G}(q) + \sigma_{3/4, 1}(\|q\|_2)\,\Sigma(q)
+\]
+belongs to $C^\infty(\mathbb{R}^9, \mathbb{R}^6 \setminus \{0\})$ (for $\|q\|_2 \le 3/4$, $\widetilde{B}(q) = \widetilde{G}(q) \ne 0$; for $\|q\|_2 > 3/4$, $|\widetilde{B}(q)|_2^2 = (1 - \sigma)^2 |\widetilde{G}(q)|_2^2 + \sigma^2 + 2(1 - \sigma)\sigma \langle \widetilde{G}(q), \Sigma(q) \rangle > 0$) and satisfies $\widetilde{B}(q) = \Sigma(q)$ on $S^8$. Setting $F(q) = \widetilde{B}(q) / \|\widetilde{B}(q)\|_2$ produces the required smooth extension $F \in C^\infty(\mathbb{R}^9, S^5)$ with $F|_{S^8} = \Sigma$.
+\end{proof}
+
+\section{A Self-Contained Cech--de Rham Hopf Invariant on $S^7$}
+
+\subsection{Differential forms, normalized volume form on $S^4$, and radially smeared Stokes theorem}
+
+For integers $m, p \ge 0$, a differential $p$-form on an open set $U \subseteq \mathbb{R}^m$ is a mapping $\omega$ assigning to each $x \in U$ an alternating $p$-linear form $\omega_x : (\mathbb{R}^m)^p \to \mathbb{R}$. To avoid factorial symbols, write $\pi_p = \prod_{j=1}^p j$ (with $\pi_0 = 1$). We use the standard exterior derivative $d\omega$ (a $(p+1)$-form), pullback $g^*\omega$, and wedge product $\omega \wedge \eta$ (a $(p+q)$-form):
+\[
+(d\omega)_x(v_0, \dots, v_p) = \sum_{j=0}^p (-1)^j\,D\bigl(y \mapsto \omega_y(v_0, \dots, \widehat{v_j}, \dots, v_p)\bigr)(x)[v_j],
+\]
+\[
+(g^*\omega)_x(v_1, \dots, v_p) = \omega_{g(x)}\bigl(Dg(x)[v_1], \dots, Dg(x)[v_p]\bigr),
+\]
+\[
+(\omega \wedge \eta)_x(v_1, \dots, v_{p+q}) = \frac{1}{\pi_p\,\pi_q} \sum_{\tau \in \mathfrak{S}_{p+q}} \mathrm{sgn}(\tau)\,\omega_x(v_{\tau(1)}, \dots, v_{\tau(p)})\,\eta_x(v_{\tau(p+1)}, \dots, v_{\tau(p+q)}).
+\]
+
+These satisfy $d(d\omega) = 0$ for $\omega$ of class $C^2$, $d(g^*\omega) = g^*(d\omega)$, $(h \circ g)^*\omega = g^*(h^*\omega)$, $g^*(\omega \wedge \eta) = g^*\omega \wedge g^*\eta$, and the graded Leibniz rule $d(\omega \wedge \eta) = d\omega \wedge \eta + (-1)^p\,\omega \wedge d\eta$, as well as the block-splitting identity: if $\eta_x(v_{i_1}, \dots, v_{i_q}) = 0$ whenever some $i_r \le p$, then $(\omega \wedge \eta)_x(v_1, \dots, v_{p+q}) = \omega_x(v_1, \dots, v_p)\,\eta_x(v_{p+1}, \dots, v_{p+q})$ (because only permutations $\tau \in \mathfrak{S}_p \times \mathfrak{S}_q$ survive, contributing $\pi_p\,\pi_q$ identical terms). Note also that on $\mathbb{R}^5$, every alternating $p$-form with $p > 5$ vanishes identically.
+
+For $m \ge 0$, define the homogeneous $\mathrm{SO}(m+1)$-invariant $m$-form $K_m$ on $\mathbb{R}^{m+1} \setminus \{0\}$ by
+\[
+(K_m)_y(w_1, \dots, w_m) = \|y\|_2^{-(m+1)}\,\det \begin{pmatrix} y \\ w_1 \\ \vdots \\ w_m \end{pmatrix},
+\]
+and for $m = 4$ define the normalized closed $4$-form on $\mathbb{R}^5 \setminus \{0\}$ by
+\[
+\omega_4 = \frac{3}{8 \pi^2}\,K_4.
+\]
+
+(Recall $\mathrm{Vol}(S^4) = 8\pi^2/3$, so $\omega_4$ integrates to $1$ over $S^4$.)
+
+\begin{lemma}[Closedness and $\mathrm{SO}(m+1)$-invariance of $K_m$ and $\omega_4$] % Lemma 5.1
+\leavevmode
+\begin{enumerate}
+\item We have $K_m \in C^\infty(\mathbb{R}^{m+1} \setminus \{0\})$ and $dK_m = 0$ on $\mathbb{R}^{m+1} \setminus \{0\}$; in particular, $d\omega_4 = 0$ on $\mathbb{R}^5 \setminus \{0\}$, and for every $C^\infty$ map $f : U \to \mathbb{R}^5 \setminus \{0\}$, $f^*\omega_4$ is $C^\infty$ and closed on $U$.
+\item For every linear map $R : \mathbb{R}^{m+1} \to \mathbb{R}^{m+1}$ preserving $\|\cdot\|_2$, we have $R^* K_m = (\det R)\,K_m$; if $\det R = 1$, then $R^*\omega_4 = \omega_4$ (for $m = 4$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Evaluating $(dK_m)_y$ on the standard basis $(e_1, \dots, e_{m+1})$ (which determines every $(m+1)$-form on $\mathbb{R}^{m+1}$), noting $\det(y, e_1, \dots, \widehat{e_j}, \dots, e_{m+1}) = (-1)^{j-1} y_j$ and $\partial_j(\|y\|_2^{-(m+1)} y_j) = \|y\|_2^{-(m+1)} - (m+1)\|y\|_2^{-(m+3)} y_j^2$, summing over $j = 1, \dots, m+1$ yields $(m + 1)\|y\|_2^{-(m+1)} - (m + 1)\|y\|_2^{-(m+3)}|y|_2^2 = 0$. (2) Follows from $\det(R y, R w_1, \dots, R w_m) = (\det R)\,\det(y, w_1, \dots, w_m)$ and $\|R y\|_2 = \|y\|_2$.
+\end{proof}
+
+To integrate $7$-forms over spheres in $\mathbb{R}^8$ without coordinate charts on $S^7$, normalize the bump $\psi_0$ from Section~1.4 to the radial mollifier
+\[
+\phi_{\mathrm{rad}}(t) = \left(\int_{\mathbb{R}} \psi_0(s)\,ds\right)^{-1} \psi_0(t), \qquad \Theta_{\mathrm{rad}}(t) = \int_{-1}^t \phi_{\mathrm{rad}}(s)\,ds,
+\]
+so $\phi_{\mathrm{rad}} \in C^\infty(\mathbb{R}, [0, \infty))$ vanishes for $|t| \ge 1/64$, satisfies $\int_{\mathbb{R}} \phi_{\mathrm{rad}}(t)\,dt = 1$, and $\Theta_{\mathrm{rad}} \in C^\infty(\mathbb{R}, [0, 1])$ satisfies $\Theta_{\mathrm{rad}}' = \phi_{\mathrm{rad}}$, $\Theta_{\mathrm{rad}}(t) = 0$ for $t \le -1/64$, and $\Theta_{\mathrm{rad}}(t) = 1$ for $t \ge 1/64$. Associate to any $7$-form $\eta$ on $\mathbb{R}^8$ the dual vector field $V_\eta(x)_i = (-1)^{i-1} \eta_x(e_1, \dots, \widehat{e_i}, \dots, e_8)$, so $\mathrm{div}\,V_\eta(x) = \sum_{i=1}^8 \partial_i (V_\eta(x)_i) = (d\eta)_x(e_1, \dots, e_8)$, and for $c \in \mathbb{R}^8$ and $\rho > 0$ define the \emph{radially smeared spherical integral}
+\[
+\mathcal{I}_{c, \rho}(\eta) = \int_{\mathbb{R}^8} \rho^{-1}\,\phi_{\mathrm{rad}}\left(\frac{\|x - c\|_2 - \rho}{\rho}\right) \sum_{i=1}^8 V_\eta(x)_i\,\frac{x_i - c_i}{\|x - c\|_2}\,dx.
+\]
+
+Note that the integrand is supported in the thin annulus $\{x : \frac{63}{64}\rho \le \|x - c\|_2 \le \frac{65}{64}\rho\} \subset A(c; \frac{7}{8}\rho, \frac{9}{8}\rho)$, where $A(c; r_1, r_2) = \{x \in \mathbb{R}^8 : r_1 < \|x - c\|_2 < r_2\}$, and obeys the rescaling law $\mathcal{I}_{c, \rho}(\eta) = \mathcal{I}_{0, 1}(\tau_{c, \rho}^*\eta)$ for $\tau_{c, \rho}(y) = c + \rho y$ by the change of variables $x = c + \rho y$.
+
+\begin{lemma}[Punctured spherical Stokes theorem and exactness vanishing] % Lemma 5.2
+\leavevmode
+\begin{enumerate}
+\item For any compactly supported $C^1$ vector field $X : \mathbb{R}^8 \to \mathbb{R}^8$, $\int_{\mathbb{R}^8} \mathrm{div}\,X(x)\,dx = 0$ (by Fubini's theorem and the fundamental theorem of calculus in each coordinate).
+\item Let $r \ge 0$, $u_1, \dots, u_r \in \mathbb{R}^8$, and $0 < \delta \le 1/4$ satisfy $\|u_j\|_2 + 2\delta \le 3/4$ for all $j$ and $\|u_j - u_k\|_2 \ge 4\delta$ for $j \ne k$. Set $\Omega = \{x \in \mathbb{R}^8 : \|x\|_2 < 9/8 \text{ and } \|x - u_j\|_2 > \frac{7}{8}\delta \text{ for all } j\}$. If $\eta$ is a $C^\infty$ $7$-form on $\Omega$ with $d\eta = 0$ on $\Omega$, then
+\[
+\mathcal{I}_{0, 1}(\eta) = \sum_{j=1}^r \mathcal{I}_{u_j, \delta}(\eta).
+\]
+\item If $\xi$ is a $C^\infty$ $6$-form on $A(0; 15/16, 17/16)$, then $\mathcal{I}_{0, 1}(d\xi) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(2) Define the smooth cutoff $\chi(x) = \bigl(1 - \Theta_{\mathrm{rad}}(\|x\|_2 - 1)\bigr)\prod_{j=1}^r \Theta_{\mathrm{rad}}\left(\frac{\|x - u_j\|_2 - \delta}{\delta}\right)$. The balls $B_2(u_j, \frac{3}{2}\delta)$ are pairwise disjoint (since $\|u_j - u_k\|_2 \ge 4\delta > 3\delta$) and lie strictly inside $B_2(0, 7/8)$ (since $\|u_j\|_2 + \frac{3}{2}\delta < 3/4 < 7/8$). Moreover, $\chi(x) = 0$ whenever $\|x\|_2 \ge \frac{65}{64}$ or $\|x - u_j\|_2 \le \frac{63}{64}\delta$, so the vector field $X(x) = \chi(x) V_\eta(x)$ (extended by $0$ outside $\mathrm{supp}\,\chi$) is $C^\infty$ on $\mathbb{R}^8$ and supported in $\overline{B}_2(0, 65/64)$. Since $\mathrm{div}\,V_\eta = 0$ on $\Omega$, we have
+\[
+\mathrm{div}\,X(x) = -\phi_{\mathrm{rad}}(\|x\|_2 - 1) \sum_{i=1}^8 V_\eta(x)_i\,\frac{x_i}{\|x\|_2} + \sum_{j=1}^r \delta^{-1}\phi_{\mathrm{rad}}\left(\frac{\|x - u_j\|_2 - \delta}{\delta}\right) \sum_{i=1}^8 V_\eta(x)_i\,\frac{x_i - (u_j)_i}{\|x - u_j\|_2},
+\]
+because on the support of each $\phi_{\mathrm{rad}}$ factor all remaining cutoff factors in $\chi$ are identically $1$. Integrating over $\mathbb{R}^8$ and applying (1) gives $\mathcal{I}_{0, 1}(\eta) = \sum_{j=1}^r \mathcal{I}_{u_j, \delta}(\eta)$.
+
+(3) Write the integrand of $\mathcal{I}_{0, 1}(d\xi)$ using $V_{d\xi}(x)_i = (-1)^{i-1} \sum_{k=1}^8 (-1)^{k-1} \partial_k(\xi_x(e_{[8] \setminus \{i, k\}}))$ and set $\psi(x) = \phi_{\mathrm{rad}}(\|x\|_2 - 1) / \|x\|_2 \in C^\infty_c(A(0; 31/32, 33/32))$. By skew-symmetry in $(i, k)$: defining for $i < k$ the sign $\varepsilon_{i,k} = (-1)^{i+k-1}$ and scalar $f_{i,k}(x) = \xi_x(e_{[8] \setminus \{i, k\}})$, the symmetric combination $\partial_k\psi(x)\,x_i - \partial_i\psi(x)\,x_k = 0$ (as $\psi$ is radial, so $\partial_k\psi(x)$ is a scalar multiple of $x_k$) implies that $\psi(x) \sum_{i=1}^8 V_{d\xi}(x)_i x_i$ is a sum of total derivatives $\partial_k(\pm \psi(x) x_i f_{i,k}(x)) \mp \partial_i(\pm \psi(x) x_k f_{i,k}(x))$ of $C^\infty_c$ functions, each integrating to $0$ by Fubini's theorem and the fundamental theorem of calculus.
+\end{proof}
+
+\subsection{Poincare lemmas, Mayer--Vietoris exactness, homotopy invariance, and punctured additivity}
+
+Say that an open set $U \subseteq \mathbb{R}^m$ has \emph{vanishing $(p+1)$-st de Rham cohomology} ($H^{p+1}_{\mathrm{dR}}(U) = 0$) if every closed $C^\infty$ $(p+1)$-form $\alpha$ on $U$ equals $d\beta$ for some $C^\infty$ $p$-form $\beta$ on $U$.
+
+\begin{lemma}[Cartan homotopy, Mayer--Vietoris, and punctured domains in $\mathbb{R}^8$] % Lemma 5.3
+\leavevmode
+\begin{enumerate}
+\item For any open $U \subseteq \mathbb{R}^m$ and closed $C^\infty$ $(p+1)$-form $\Omega$ on $\mathbb{R} \times U$, writing $\iota_t(x) = (t, x)$ and $(K_t\Omega)_x(v_1, \dots, v_p) = \Omega_{(t,x)}((1, 0), (0, v_1), \dots, (0, v_p))$, the fiber-integral $p$-form $J_t(x) = \int_0^1 t\,(K_{t u}\Omega)_x\,du$ is $C^\infty$ on $U$ (differentiating under the integral sign via parametric integration) and satisfies $dJ_t = \iota_t^*\Omega - \iota_0^*\Omega$ on $U$. Consequently:
+\begin{itemize}
+\item every open set $U \subseteq \mathbb{R}^m$ star-shaped about a point $x_0 \in U$ satisfies $H^{p+1}_{\mathrm{dR}}(U) = 0$ for all $p \ge 0$;
+\item if $V \subseteq \mathbb{R}^m$ is open with $H^{p+1}_{\mathrm{dR}}(V) = 0$, then $H^{p+1}_{\mathrm{dR}}(\mathbb{R} \times V) = 0$ (and the same holds for any open $W$ admitting a $C^\infty$ diffeomorphism onto $\mathbb{R} \times V$).
+\end{itemize}
+\item \textup{(Mayer--Vietoris step.)} If $U_1, U_2 \subseteq \mathbb{R}^m$ are open, $H^{p+2}_{\mathrm{dR}}(U_1) = H^{p+2}_{\mathrm{dR}}(U_2) = 0$, $H^{p+1}_{\mathrm{dR}}(U_1 \cap U_2) = 0$, and there exists $\chi \in C^\infty(U_1 \cup U_2, \mathbb{R})$ such that $\overline{\mathrm{supp}\,\chi}^{U_1 \cup U_2} \subseteq U_1$ and $\overline{\mathrm{supp}(1 - \chi)}^{U_1 \cup U_2} \subseteq U_2$, then $H^{p+2}_{\mathrm{dR}}(U_1 \cup U_2) = 0$.
+\item For every integer $k \in \{3, \dots, 8\}$, the open set $P_k = \{x \in \mathbb{R}^8 : (x_1, \dots, x_k) \ne 0\}$ satisfies $H^{p+1}_{\mathrm{dR}}(P_k) = 0$ for all $0 \le p \le k - 3$. In particular, for $k = 8$ ($P_8 = \mathbb{R}^8 \setminus \{0\}$), we have $H^{p+1}_{\mathrm{dR}}(\mathbb{R}^8 \setminus \{0\}) = 0$ for every $0 \le p \le 5$ (including $H^3_{\mathrm{dR}}(\mathbb{R}^8 \setminus \{0\}) = H^4_{\mathrm{dR}}(\mathbb{R}^8 \setminus \{0\}) = 0$).
+\item For every $0 \le r_1 < r_2$ and every $0 \le p \le 3$, the annulus $A(0; r_1, r_2) \subset \mathbb{R}^8 \setminus \{0\}$ satisfies $H^{p+1}_{\mathrm{dR}}(A(0; r_1, r_2)) = 0$.
+\item For every open convex set $V \subseteq \mathbb{R}^8$, every $0 \le p \le 3$, and any points $u_1, \dots, u_r \in \mathbb{R}^8$ ($r \ge 0$), we have $H^{p+1}_{\mathrm{dR}}(V \setminus \{u_1, \dots, u_r\}) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Expanding $d(K_s\Omega)_x(v_0, \dots, v_p)$ and comparing with $(d\Omega)_{(s,x)}((1, 0), (0, v_0), \dots, (0, v_p)) = 0$ gives $\frac{\partial}{\partial s}(\iota_s^*\Omega)_x(v_0, \dots, v_p) = d(K_s\Omega)_x(v_0, \dots, v_p)$; differentiating under $\int_0^1$ and applying the fundamental theorem of calculus yields $dJ_t = \iota_t^*\Omega - \iota_0^*\Omega$. For an open set $U$ star-shaped about $x_0 \in U$, pull $\alpha$ back by $(t, x) \mapsto x_0 + t(x - x_0)$ and note that $\iota_0^* = 0$ since $p + 1 \ge 1$. For $\mathbb{R} \times V$, choose $\beta_0$ on $V$ with $d\beta_0 = \iota_0^*\alpha$ and set $\beta_{(t,x)}(w_1, \dots, w_p) = (\beta_0)_x(w_1', \dots, w_p') + (J_t)_x(w_1', \dots, w_p')$ for $w_i = (s_i, w_i')$; then $d\beta = \alpha$.
+
+(2) Given a closed $(p+2)$-form $\alpha$ on $U_1 \cup U_2$, choose $(p+1)$-forms $\beta_i$ on $U_i$ with $d\beta_i = \alpha|_{U_i}$. Then $\beta_1 - \beta_2$ is closed on $U_1 \cap U_2$, so $\beta_1 - \beta_2 = d\gamma$ for a $C^\infty$ $p$-form $\gamma$ on $U_1 \cap U_2$. Extend $(1 - \chi)\gamma$ by $0$ across $U_1 \setminus U_2$ and $\chi\gamma$ by $0$ across $U_2 \setminus U_1$; the forms $\beta_1 - d((1 - \chi)\gamma)$ on $U_1$ and $\beta_2 + d(\chi\gamma)$ on $U_2$ agree on $U_1 \cap U_2$ and glue to a $C^\infty$ primitive of $\alpha$ on $U_1 \cup U_2$.
+
+(3) For every $k \ge 2$, cover $P_{k+1}$ by the two open half-space enlargements $U_+ = \{x \in \mathbb{R}^8 : x_{k+1} > 0\} \cup P_k$ and $U_- = \{x \in \mathbb{R}^8 : x_{k+1} < 0\} \cup P_k$, whose intersection is $U_+ \cap U_- = P_k$; explicitly, write $U_1 = \{x \in P_{k+1} : x \in P_k \text{ or } x_{k+1} > 0\}$ and $U_2 = \{x \in P_{k+1} : x \in P_k \text{ or } x_{k+1} < 0\}$. Both $U_1$ and $U_2$ are star-shaped (about $e_{k+1}$ and $-e_{k+1}$, respectively), so $H^q_{\mathrm{dR}}(U_1) = H^q_{\mathrm{dR}}(U_2) = 0$ for all $q \ge 1$ by (1), and the smooth function $\chi(x) = \sigma_{-1/2, 1/2}\bigl(x_{k+1} / \sqrt{x_1^2 + \dots + x_{k+1}^2}\bigr)$ vanishes on a neighborhood of $P_{k+1} \setminus U_1$ and equals $1$ on a neighborhood of $P_{k+1} \setminus U_2$. When $p = 0$ and $k \ge 2$, given a closed $1$-form $\alpha$ on $P_{k+1}$, pick scalar functions $g_i \in C^\infty(U_i, \mathbb{R})$ with $dg_i = \alpha|_{U_i}$; then $d(g_1 - g_2) = 0$ on $P_k$, which is path-connected since $k \ge 2$, so $g_1 - g_2$ is constant on $P_k$ and adjusting $g_1$ by that constant yields a global primitive of $\alpha$ on $P_{k+1}$. When $p \ge 1$ and $p \le (k + 1) - 3$, the induction hypothesis gives $H^p_{\mathrm{dR}}(P_k) = 0$, and (2) gives $H^{p+1}_{\mathrm{dR}}(P_{k+1}) = 0$.
+
+(4) Set $r_m = \frac{1}{2}(r_1 + r_2) > 0$ and define the radial retraction $P(x) = \frac{r_m}{\|x\|_2}\,x$ from $\mathbb{R}^8 \setminus \{0\}$ into $A(0; r_1, r_2)$. Given a closed $(p+1)$-form $\alpha$ on $A(0; r_1, r_2)$, by (3) choose a $C^\infty$ $p$-form $\beta_0$ on $\mathbb{R}^8 \setminus \{0\}$ with $d\beta_0 = P^*\alpha$. Define $G : \mathbb{R} \times A(0; r_1, r_2) \to A(0; r_1, r_2)$ by $G(t, x) = \bigl((1 - \sigma_{0, 1}(t))\frac{r_m}{\|x\|_2} + \sigma_{0, 1}(t)\bigr) x$, so $G(0, x) = P(x)$ and $G(1, x) = x$. By (1) applied to the closed form $G^*\alpha$, the $p$-form $\beta = \beta_0|_{A(0; r_1, r_2)} + J_1$ satisfies $d\beta = P^*\alpha + (\alpha - P^*\alpha) = \alpha$ on $A(0; r_1, r_2)$.
+
+(5) Induct on $r$. For $r = 0$, $V$ is either empty or star-shaped about any point $x_0 \in V$, so (1) applies. For the inductive step from $r$ to $r + 1$, put $W = V \setminus \{u_2, \dots, u_{r+1}\}$ and $U = V \setminus \{u_1, \dots, u_{r+1}\}$. If $u_1 \notin W$, then $U = W$ and the induction hypothesis applies directly. If $u_1 \in W$, choose $r_0 > 0$ with $B_\infty(u_1, r_0) \subseteq W$ and set $\varepsilon = r_0/4 > 0$, so the punctured ball $B = A(u_1; 0, 3\varepsilon)$ is contained in $U$. Given a closed $(p+1)$-form $\alpha$ on $U$, apply (4) (translated by $u_1$) to obtain a $C^\infty$ $p$-form $\gamma$ on $B$ with $d\gamma = \alpha|_B$. Define $\xi$ on $U$ by $\xi_x = (1 - \sigma_{\varepsilon, 2\varepsilon}(\|x - u_1\|_2))\,\gamma_x$ for $x \in B$ and $\xi_x = 0$ otherwise; then $\xi$ is $C^\infty$ on $U$, agrees with $\gamma$ on $A(u_1; 0, \varepsilon)$, and vanishes for $\|x - u_1\|_2 \ge 2\varepsilon$. Therefore $\alpha' = \alpha - d\xi$ (extended by $0$ at $u_1$) vanishes identically on $B_2(u_1, \varepsilon)$ and hence is a $C^\infty$ closed $(p+1)$-form on $W$. By the induction hypothesis, $\alpha' = d\beta$ for a $C^\infty$ $p$-form $\beta$ on $W$, and then $\beta|_U + \xi$ is a $C^\infty$ $p$-form on $U$ satisfying $d(\beta|_U + \xi) = (\alpha - d\xi) + d\xi = \alpha$.
+\end{proof}
+
+We can now define the \emph{Hopf invariant} of any smooth nonvanishing map $f : A(0; 3/4, 5/4) \to \mathbb{R}^5 \setminus \{0\}$ (where $A(0; r_1, r_2) \subset \mathbb{R}^8$): by Lemmas 5.1(1) and 5.3(4), the closed $4$-form $f^*\omega_4$ on $A(0; 3/4, 5/4)$ admits a $C^\infty$ $3$-form primitive $\beta$ with $d\beta = f^*\omega_4$, and we define~\cite{ref16}
+\[
+H(f) = \mathcal{I}_{0, 1}(\beta \wedge f^*\omega_4) \in \mathbb{R}.
+\]
+
+\begin{proposition}[Well-definedness, homotopy invariance, and punctured-ball additivity of $H$] % Proposition 5.4
+\leavevmode
+\begin{enumerate}
+\item (Independence of primitive.) For any $C^\infty$ $3$-form $\beta$ on $A(0; 7/8, 9/8)$ satisfying $d\beta = f^*\omega_4$ on $A(0; 7/8, 9/8)$, we have $H(f) = \mathcal{I}_{0, 1}(\beta \wedge f^*\omega_4)$.
+\item (Homotopy invariance.) If $\widetilde{H} \in C^\infty([0, 1] \times A(0; 3/4, 5/4), \mathbb{R}^5 \setminus \{0\})$, then $H(\widetilde{H}(0, \cdot)) = H(\widetilde{H}(1, \cdot))$. In particular, $H(c f) = H(f)$ for every constant $c > 0$.
+\item (Punctured-ball additivity.) Let $u_1, \dots, u_r \in \mathbb{R}^8$ and $0 < \delta \le 1/4$ satisfy $\|u_j\|_2 + 2\delta \le 3/4$ for all $j$ and $\|u_j - u_k\|_2 \ge 4\delta$ for $j \ne k$, and let $G \in C^\infty(B_2(0, 5/4) \setminus \{u_1, \dots, u_r\}, \mathbb{R}^5 \setminus \{0\})$. Then
+\[
+H(G) = \sum_{j=1}^r H\bigl(y \mapsto G(u_j + \delta y)\bigr).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $\beta_1, \beta_2$ are two primitives on $A(0; 7/8, 9/8)$, then $\beta_1 - \beta_2$ is a closed $3$-form on $A(0; 7/8, 9/8)$, so by Lemma~5.3(4) there is a $C^\infty$ $2$-form $\gamma$ on $A(0; 7/8, 9/8)$ with $d\gamma = \beta_1 - \beta_2$. Since $d(f^*\omega_4) = 0$, we have $d(\gamma \wedge f^*\omega_4) = (\beta_1 - \beta_2) \wedge f^*\omega_4$, and Lemma~5.2(3) gives $\mathcal{I}_{0, 1}(\beta_1 \wedge f^*\omega_4) - \mathcal{I}_{0, 1}(\beta_2 \wedge f^*\omega_4) = \mathcal{I}_{0, 1}(d(\gamma \wedge f^*\omega_4)) = 0$.
+
+(2) Set $F(t, x) = \widetilde{H}(\sigma_{0, 1}(t), x) \in C^\infty(\mathbb{R} \times A(0; 3/4, 5/4), \mathbb{R}^5 \setminus \{0\})$ and $\Omega = F^*\omega_4$, which is closed on $\mathbb{R} \times A(0; 3/4, 5/4)$. Write $f_t(x) = F(t, x)$, so $\iota_t^*\Omega = f_t^*\omega_4$, $f_0 = \widetilde{H}(0, \cdot)$, and $f_1 = \widetilde{H}(1, \cdot)$. Pick a $3$-form $\beta_0$ on $A(0; 3/4, 5/4)$ with $d\beta_0 = \iota_0^*\Omega$ and set $\beta_t = \beta_0 + J_t$, where $J_t(x) = \int_0^1 t\,(K_{t u}\Omega)_x\,du$ is the Cartan primitive from Lemma~5.3(1), so $d\beta_t = \iota_t^*\Omega$ for every $t \in \mathbb{R}$, $\frac{\partial}{\partial t}\beta_t = K_t\Omega$, and $\frac{\partial}{\partial t}(\iota_t^*\Omega) = d(K_t\Omega)$. Now notice that both $K_t\Omega \wedge \iota_t^*\Omega = 0$ and $\iota_t^*\Omega \wedge K_t\Omega = 0$ pointwise: at each $(t, x)$, both forms pull back along $x$-derivatives of $F(t, x)$ from the $3$-form $\iota_{DF(t,x)[(1,0)]}(\omega_4)_{F(t,x)}$ and the $4$-form $(\omega_4)_{F(t,x)}$ on $\mathbb{R}^5$, whose wedge product is a $7$-form on $\mathbb{R}^5$ and therefore vanishes identically (since $7 > 5$). Consequently,
+\[
+\frac{\partial}{\partial t}\bigl(\beta_t \wedge \iota_t^*\Omega\bigr) = K_t\Omega \wedge \iota_t^*\Omega + \beta_t \wedge d(K_t\Omega) = \beta_t \wedge d(K_t\Omega) = d\bigl(-\beta_t \wedge K_t\Omega\bigr),
+\]
+since $d(-\beta_t \wedge K_t\Omega) = -d\beta_t \wedge K_t\Omega + \beta_t \wedge d(K_t\Omega) = -\iota_t^*\Omega \wedge K_t\Omega + \beta_t \wedge d(K_t\Omega) = \beta_t \wedge d(K_t\Omega)$. Defining the $C^\infty$ $6$-form $\xi_x = \int_0^1 (-\beta_t \wedge K_t\Omega)_x\,dt$ on $A(0; 3/4, 5/4)$, differentiating under the integral sign yields $d\xi = \beta_1 \wedge \iota_1^*\Omega - \beta_0 \wedge \iota_0^*\Omega$, and (1) together with Lemma~5.2(3) gives $H(f_1) - H(f_0) = \mathcal{I}_{0, 1}(d\xi) = 0$.
+
+(3) Set $W = B_2(0, 5/4) \setminus \{u_1, \dots, u_r\}$. By Lemma~5.3(5), there is a $C^\infty$ $3$-form $\beta$ on $W$ with $d\beta = G^*\omega_4$. Then $\eta = \beta \wedge G^*\omega_4$ is closed on $W$: indeed $d\eta = G^*\omega_4 \wedge G^*\omega_4 = G^*(\omega_4 \wedge \omega_4) = 0$ because $\omega_4 \wedge \omega_4$ is an $8$-form on $\mathbb{R}^5$ and $8 > 5$. By (1) and Lemma~5.2(2), $H(G) = \mathcal{I}_{0, 1}(\eta) = \sum_{j=1}^r \mathcal{I}_{u_j, \delta}(\eta)$. For each $j$, setting $\tau_j(y) = u_j + \delta y$ (which maps $A(0; 3/4, 5/4)$ into $A(u_j; \frac{3}{4}\delta, \frac{5}{4}\delta) \subset W$), we have $d(\tau_j^*\beta) = \tau_j^*(G^*\omega_4) = (G \circ \tau_j)^*\omega_4$ and $\tau_j^*\eta = \tau_j^*\beta \wedge (G \circ \tau_j)^*\omega_4$, so $\mathcal{I}_{u_j, \delta}(\eta) = \mathcal{I}_{0, 1}(\tau_j^*\eta) = H(G \circ \tau_j)$ by (1).
+\end{proof}
+
+\subsection{$\mathrm{Sp}(2)$ transitivity, Chern--Simons evaluation $H(h_{\mathbb{H}}) = 1$, and the spherical cap integral}
+
+To evaluate radial integrals on $\mathbb{R}^{2k}$ without spherical coordinates, iterate two-dimensional polar coordinates on the $k$ coordinate pairs and apply induction on $k$: if $g : \mathbb{R} \to \mathbb{R}$ is continuous and vanishes for $t \ge R^2$ ($R > 0$), then for every $k \ge 0$,
+\[
+\int_{\mathbb{R}^{2(k+1)}} g(|x|_2^2)\,dx = \frac{2 \pi^{k+1}}{\pi_k} \int_0^\infty r^{2k+1} g(r^2)\,dr.
+\]
+
+(For $k = 0$, polar coordinates give $\int_{\mathbb{R}^2} g(x_1^2 + x_2^2)\,dx = 2\pi \int_0^\infty r g(r^2)\,dr$; for the inductive step $k \to k + 1$, splitting $\mathbb{R}^{2(k+2)} = \mathbb{R}^2 \times \mathbb{R}^{2(k+1)}$ yields $2\pi \cdot \frac{2\pi^{k+1}}{\pi_k} \int_0^\infty \int_0^\infty s \rho^{2k+1} g(s^2 + \rho^2)\,d\rho\,ds$, substituting $u = s^2$ and $v = \rho^2$ gives $\frac{\pi^{k+2}}{\pi_k} \int_0^\infty \int_0^\infty v^k g(u + v)\,du\,dv$, shifting $t = u + v$ and exchanging integrals gives $\frac{\pi^{k+2}}{\pi_k} \int_0^\infty g(t)\bigl(\int_0^t v^k\,dv\bigr)\,dt = \frac{\pi^{k+2}}{\pi_{k+1}} \int_0^\infty t^{k+1} g(t)\,dt$, and putting $t = r^2$, $dt = 2 r\,dr$ gives $\frac{2\pi^{k+2}}{\pi_{k+1}} \int_0^\infty r^{2k+3} g(r^2)\,dr$.) In particular, for $k = 3$ ($2(k+1) = 8$, $\pi_3 = 6$) and $g(t) = \phi_{\mathrm{rad}}(\sqrt{t} - 1)\,t^{-7/2}$ (which equals $0$ near $0$ and for $t \ge 4$), we get
+\[
+\int_{\mathbb{R}^8} \phi_{\mathrm{rad}}(\|x\|_2 - 1)\,\|x\|_2^{-7}\,dx = \frac{\pi^4}{3} \int_0^\infty \phi_{\mathrm{rad}}(r - 1)\,dr = \frac{\pi^4}{3} \int_{\mathbb{R}} \phi_{\mathrm{rad}}(s)\,ds = \frac{\pi^4}{3}.
+\]
+
+On $\mathbb{R}^8 = \mathbb{H} \times \mathbb{H}$, define the $\mathbb{H}$-valued Hermitian pairing
+\[
+\langle u, v \rangle_{\mathbb{H}} = \overline{u^{(1)}} v^{(1)} + \overline{u^{(2)}} v^{(2)} \in \mathbb{H} = \mathbb{R}^4,
+\]
+whose real ($0$-th) component is the Euclidean inner product $\langle u, v \rangle$ (so $\langle q, q \rangle_{\mathbb{H}} = (|q|_2^2, 0, 0, 0)$) and whose three imaginary components $(k = 1, 2, 3)$ define the $\mathrm{Im}(\mathbb{H})$-valued connection $1$-forms and Chern--Simons $3$-form on $\mathbb{R}^8 \setminus \{0\}$:
+\[
+(A_k)_q(v) = \frac{\langle q, v \rangle_{\mathbb{H}, k}}{|q|_2^2} \quad (k = 1, 2, 3), \qquad \beta_{\mathrm{H}} = \frac{1}{4 \pi^2}\left(\sum_{k=1}^3 A_k \wedge dA_k + 4\,A_1 \wedge A_2 \wedge A_3\right).
+\]
+
+\begin{lemma}[$\mathrm{Sp}(2)$ transitivity and $H(h_{\mathbb{H}}) = 1$] % Lemma 5.5
+\leavevmode
+\begin{enumerate}
+\item For every $u = (u^{(1)}, u^{(2)}) \in S^7$ ($|u|_2^2 = 1$), there exist linear isomorphisms $U \in \mathrm{GL}_8(\mathbb{R})$ and $R \in \mathrm{GL}_5(\mathbb{R})$ such that $U(e_1) = u$, $\langle U a, U b \rangle_{\mathbb{H}} = \langle a, b \rangle_{\mathbb{H}}$ for all $a, b \in \mathbb{R}^8$, $\det U = 1$, $\|R y\|_2 = \|y\|_2$ for all $y \in \mathbb{R}^5$, $\det R = 1$, and $h_{\mathbb{H}}(U q) = R(h_{\mathbb{H}}(q))$ for all $q \in \mathbb{R}^8$.
+\item We have $d\beta_{\mathrm{H}} = h_{\mathbb{H}}^*\omega_4$ on $\mathbb{R}^8 \setminus \{0\}$ and $H(h_{\mathbb{H}}) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Write $c = \|u^{(1)}\|_2 \ge 0$ and $s = \|u^{(2)}\|_2 \ge 0$, so $c^2 + s^2 = 1$, and pick unit quaternions $p_1, p_2 \in S^3$ with $u^{(1)} = c p_1$ and $u^{(2)} = s p_2$ (taking $p_i = 1 \in \mathbb{H}$ when $u^{(i)} = 0$). Notice that left multiplication $L_p : x \mapsto p x$ by $p \in \mathbb{H}$ has determinant $|p|_2^4$ (equals $1$ for $p \in S^3$), and define $U(a, b) = (p_1(c a - s b), p_2(s a + c b))$: then $U$ is right $\mathbb{H}$-linear, maps $e_1 = (1, 0)$ to $(c p_1, s p_2) = u$, preserves $\langle \cdot, \cdot \rangle_{\mathbb{H}}$ (since $\overline{p_i} p_i = 1$ and $c^2 + s^2 = 1$), and has $\det U = 1$ (being the composite of $\mathrm{diag}(L_{p_1}, L_{p_2})$ and a $4$-fold $2 \times 2$ rotation of determinant $(c^2 + s^2)^4 = 1$). Under the diagonal left multiplication $(a, b) \mapsto (p_1 a, p_2 b)$, $Q_{\mathbb{H}}$ transforms by $(w, t) \mapsto (p_1 w \overline{p_2}, t)$ (which preserves $\|\cdot\|_2$ and has determinant $|p_1|_2^4 |p_2|_2^4 = 1$); under the real rotation $(a, b) \mapsto (c a - s b, s a + c b)$, the $(w_0, t)$ coordinates rotate by the $2 \times 2$ orthogonal matrix $\begin{pmatrix} c^2 - s^2 & 2 c s \\ -2 c s & c^2 - s^2 \end{pmatrix}$ of determinant $(c^2 - s^2)^2 + 4 c^2 s^2 = (c^2 + s^2)^2 = 1$ while $(w_1, w_2, w_3)$ remain fixed (since $\mathrm{Im}(a \bar{a}) = \mathrm{Im}(b \bar{b}) = 0$ and $\mathrm{Im}(b \bar{a}) = -\mathrm{Im}(a \bar{b})$, giving $c^2\,\mathrm{Im}(a \bar{b}) - s^2\,\mathrm{Im}(b \bar{a}) = (c^2 + s^2)\,\mathrm{Im}(a \bar{b}) = \mathrm{Im}(a \bar{b})$). Composing the two gives $R \in \mathrm{SO}(5)$ with $Q_{\mathbb{H}}(U q) = R(Q_{\mathbb{H}}(q))$ and $|U q|_2^2 = |q|_2^2$, whence $h_{\mathbb{H}}(U q) = R(h_{\mathbb{H}}(q))$.
+
+(2) Because every $U$ as in (1) preserves $\langle \cdot, \cdot \rangle_{\mathbb{H}}$ and $|\cdot|_2^2$, we have $U^* A_k = A_k$ and hence $U^* \beta_{\mathrm{H}} = \beta_{\mathrm{H}}$, while for any $r \ne 0$ the dilation $S_r(q) = r q$ satisfies $S_r^* A_k = A_k$ and $S_r^* \beta_{\mathrm{H}} = \beta_{\mathrm{H}}$, as well as $(h_{\mathbb{H}} \circ U)^*\omega_4 = h_{\mathbb{H}}^*(R^*\omega_4) = h_{\mathbb{H}}^*\omega_4$ (Lemma~5.1(2)) and $(h_{\mathbb{H}} \circ S_r)^*\omega_4 = h_{\mathbb{H}}^*\omega_4$. Therefore, to prove $d\beta_{\mathrm{H}} = h_{\mathbb{H}}^*\omega_4$ at every $q \in \mathbb{R}^8 \setminus \{0\}$, it suffices to verify $(d\beta_{\mathrm{H}})_{e_1} = (h_{\mathbb{H}}^*\omega_4)_{e_1}$ at the single basepoint $e_1 = (1, 0) \in S^7$.
+
+At $e_1$, we have $(A_k)_{e_1}(v) = v_{k+1}$ for $k = 1, 2, 3$ (writing standard basis $e_1, \dots, e_8$ corresponding to indices $0, \dots, 7$), and by differentiating $|q|_2^{-2}\langle q, v \rangle_{\mathbb{H}, k}$ at $e_1$,
+\[
+(dA_k)_{e_1}(v, w) = 2\langle v, w \rangle_{\mathbb{H}, k} - 2\bigl(v_1 w_{k+1} - w_1 v_{k+1}\bigr).
+\]
+
+By the graded Leibniz rule and $d(dA_k) = 0$,
+\[
+(d\beta_{\mathrm{H}})_{e_1} = \frac{1}{4 \pi^2}\left(\sum_{k=1}^3 dA_k \wedge dA_k + 4\bigl(dA_1 \wedge A_2 \wedge A_3 - A_1 \wedge dA_2 \wedge A_3 + A_1 \wedge A_2 \wedge dA_3\bigr)\right)_{e_1}.
+\]
+
+Splitting $\mathbb{R}^8 = \mathbb{R}^4_{x_1, \dots, x_4} \oplus \mathbb{R}^4_{x_5, \dots, x_8}$, since $\langle v^{(1)}, w^{(1)} \rangle_{\mathbb{H}, 1} = v_1 w_2 - v_2 w_1 - v_3 w_4 + v_4 w_3$ (and cyclically for $k = 2, 3$), the subtraction of $2(v_1 w_{k+1} - w_1 v_{k+1})$ cancels the $dx_1 \wedge dx_{k+1}$ term and gives
+\[
+(dA_k)_{e_1} = -2\,dx_{k'+1} \wedge dx_{k''+1} + 2\,\omega^{(2)}_k,
+\]
+for each cyclic permutation $(k, k', k'')$ of $(1, 2, 3)$, where $\omega^{(2)}_1 = dx_5 \wedge dx_6 - dx_7 \wedge dx_8$, $\omega^{(2)}_2 = dx_5 \wedge dx_7 - dx_8 \wedge dx_6$, and $\omega^{(2)}_3 = dx_5 \wedge dx_8 - dx_6 \wedge dx_7$. Since $\omega^{(2)}_k \wedge \omega^{(2)}_k = -2\,dx_5 \wedge dx_6 \wedge dx_7 \wedge dx_8$, we obtain $(dA_k \wedge dA_k)_{e_1} = -8\,dx_{k'+1} \wedge dx_{k''+1} \wedge \omega^{(2)}_k - 8\,dx_5 \wedge dx_6 \wedge dx_7 \wedge dx_8$, whereas the signed triple products contribute $4 \sum_{\mathrm{cyc}} (2\,\omega^{(2)}_k \wedge dx_{k'+1} \wedge dx_{k''+1}) = +8 \sum_{\mathrm{cyc}} dx_{k'+1} \wedge dx_{k''+1} \wedge \omega^{(2)}_k$ (with all purely first-factor $4$-forms $(-2\,dx_{k'+1} \wedge dx_{k''+1}) \wedge dx_{k'+1} \wedge dx_{k''+1}$ vanishing). Therefore the mixed terms cancel identically and $(d\beta_{\mathrm{H}})_{e_1} = \frac{1}{4\pi^2}(3 \cdot (-8))\,dx_5 \wedge dx_6 \wedge dx_7 \wedge dx_8 = -\frac{6}{\pi^2}\,dx_5 \wedge dx_6 \wedge dx_7 \wedge dx_8$. On the other hand, $h_{\mathbb{H}}(e_1) = (0, 0, 0, 0, 1)$ and $Dh_{\mathbb{H}}(e_1)[v] = (2 v_5, -2 v_6, -2 v_7, -2 v_8, 0)$, so
+\begin{align*}
+(h_{\mathbb{H}}^*\omega_4)_{e_1}(w_1, w_2, w_3, w_4)
+  &= \frac{3}{8 \pi^2}\,\det \begin{pmatrix} 0 & 0 & 0 & 0 & 1 \\ 2(w_1)_5 & -2(w_1)_6 & -2(w_1)_7 & -2(w_1)_8 & 0 \\ \vdots & \vdots & \vdots & \vdots & \vdots \end{pmatrix} \\
+  &= -\frac{6}{\pi^2}\,\det\bigl((w_r)_{4+s}\bigr)_{1 \le r, s \le 4},
+\end{align*}
+since $2 \cdot (-2)^3 = -16$ and $\frac{3}{8\pi^2}(-16) = -\frac{6}{\pi^2}$. Thus $(d\beta_{\mathrm{H}})_{e_1} = (h_{\mathbb{H}}^*\omega_4)_{e_1}$, proving $d\beta_{\mathrm{H}} = h_{\mathbb{H}}^*\omega_4$ on all of $\mathbb{R}^8 \setminus \{0\}$.
+
+Now put $\eta = \beta_{\mathrm{H}} \wedge h_{\mathbb{H}}^*\omega_4$. At $e_1$, we have $(\beta_{\mathrm{H}})_{e_1}(e_2, e_3, e_4) = \frac{1}{4\pi^2}(3 \cdot (-2) + 4 \cdot 1) = -\frac{1}{2\pi^2}$, so by the block-splitting rule,
+\[
+V_\eta(e_1)_1 = \eta_{e_1}(e_2, \dots, e_8) = (\beta_{\mathrm{H}})_{e_1}(e_2, e_3, e_4)\,(h_{\mathbb{H}}^*\omega_4)_{e_1}(e_5, e_6, e_7, e_8) = \left(-\frac{1}{2 \pi^2}\right)\left(-\frac{6}{\pi^2}\right) = \frac{3}{\pi^4}.
+\]
+
+Since $U^*\eta = \eta$ for every $U \in \mathrm{Sp}(2) \subset \mathrm{SO}(8)$ and $S_r^*\eta = \eta$ for every $r > 0$, homogeneity of degree $0$ gives $V_\eta(x)_i = \|x\|_2^{-7} V_\eta(x/\|x\|_2)_i$, and $\mathrm{SO}(8)$-invariance gives $\sum_{i=1}^8 V_\eta(u)_i u_i = V_\eta(e_1)_1 = 3/\pi^4$ for every $u \in S^7$. By Proposition~5.4(1) and the radial integral above,
+\[
+H(h_{\mathbb{H}}) = \int_{\mathbb{R}^8} \phi_{\mathrm{rad}}(\|x\|_2 - 1) \cdot \frac{3}{\pi^4}\,\|x\|_2^{-7}\,dx = \frac{3}{\pi^4} \cdot \frac{\pi^4}{3} = 1. \qedhere
+\]
+\end{proof}
+
+Next, define the smooth $4$-dimensional spherical cap map $\mathrm{cap} \in C^\infty(\mathbb{R}^4, S^4)$ by setting $\theta_{\mathrm{c}}(r) = \pi\,\sigma_{1/16, 3/16}(r)$ and
+\[
+\mathrm{cap}(y) = \left(\frac{\sin \theta_{\mathrm{c}}(\|y\|_2)}{\|y\|_2}\,y,\; -\cos \theta_{\mathrm{c}}(\|y\|_2)\right) \in \mathbb{R}^4 \times \mathbb{R} = \mathbb{R}^5,
+\]
+which equals $(0, -1)$ for $\|y\|_2 \le 1/16$ (hence is $C^\infty$ near $0$), equals $(0, 1)$ for $\|y\|_2 \ge 3/16$, and satisfies $\|\mathrm{cap}(y)\|_2 = 1$ everywhere.
+
+\begin{lemma}[Spherical cap integral] % Lemma 5.6
+We have
+\[
+\int_{\mathbb{R}^4} (\mathrm{cap}^*\omega_4)_y(e_1, e_2, e_3, e_4)\,dy = -1.
+\]
+\end{lemma}
+
+\begin{proof}
+For any $y \in \mathbb{R}^4 \setminus \{0\}$, set $r = \|y\|_2 > 0$ and $u = y/r \in S^3$. Left quaternionic multiplication $Q = L_u \in \mathrm{SO}(4)$ satisfies $Q(r e_1) = y$, and $R(w, t) = (Q w, t) \in \mathrm{SO}(5)$ satisfies $\mathrm{cap} \circ Q = R \circ \mathrm{cap}$ and $R^*\omega_4 = \omega_4$ (Lemma~5.1(2)), so $(\mathrm{cap}^*\omega_4)_y(e_1, e_2, e_3, e_4) = (\mathrm{cap}^*\omega_4)_{r e_1}(e_1, e_2, e_3, e_4)$. At $x_0 = r e_1$, writing $\theta = \theta_{\mathrm{c}}(r)$ and $\theta' = \theta_{\mathrm{c}}'(r)$, we have $\mathrm{cap}(x_0) = (\sin\theta\,e_1, -\cos\theta)$, $D(\mathrm{cap})(x_0)[e_1] = (\cos\theta\,\theta'\,e_1, \sin\theta\,\theta')$, and $D(\mathrm{cap})(x_0)[e_j] = (\frac{\sin\theta}{r}\,e_j, 0)$ for $j = 2, 3, 4$. Cofactor expansion along the first column yields
+\[
+\det \begin{pmatrix} \sin\theta & 0 & 0 & 0 & -\cos\theta \\ \cos\theta\,\theta' & 0 & 0 & 0 & \sin\theta\,\theta' \\ 0 & \frac{\sin\theta}{r} & 0 & 0 & 0 \\ 0 & 0 & \frac{\sin\theta}{r} & 0 & 0 \\ 0 & 0 & 0 & \frac{\sin\theta}{r} & 0 \end{pmatrix} = -\frac{\sin^3\theta\,\theta'}{r^3}\bigl(\sin^2\theta + \cos^2\theta\bigr) = -\frac{\sin^3\theta\,\theta'}{r^3}.
+\]
+
+Multiplying by $\frac{3}{8\pi^2}$ and applying the radial integral formula on $\mathbb{R}^4$ ($k = 1$, factor $2\pi^2$), noting $\theta_{\mathrm{c}}'(r) = 0$ for $r \ge 1$, gives
+\begin{align*}
+\int_{\mathbb{R}^4} (\mathrm{cap}^*\omega_4)_y(e_1, e_2, e_3, e_4)\,dy
+  &= 2 \pi^2 \left(-\frac{3}{8 \pi^2}\right) \int_0^1 \sin^3(\theta_{\mathrm{c}}(r))\,\theta_{\mathrm{c}}'(r)\,dr \\
+  &= -\frac{3}{4}\left[-\cos\theta_{\mathrm{c}}(r) + \frac{\cos^3\theta_{\mathrm{c}}(r)}{3}\right]_0^1.
+\end{align*}
+
+Since $\theta_{\mathrm{c}}(0) = 0$ ($\cos = 1$, value $-2/3$) and $\theta_{\mathrm{c}}(1) = \pi$ ($\cos = -1$, value $+2/3$), the integral equals $-\frac{3}{4} \cdot \frac{4}{3} = -1$.
+\end{proof}
+
+\section{Whitehead-Product Crossing Formula, Generic Quadratic Perturbation, and Proof of Main Results}
+
+\subsection{Generalized Whitehead-product evaluation and local transverse crossing formula}
+
+First recall (and prove directly by Gaussian elimination) that every invertible linear map $L \in \mathrm{GL}_{m+1}(\mathbb{R})$ connects smoothly within $\mathrm{GL}_{m+1}(\mathbb{R})$ to $D_d = \mathrm{diag}(d, 1, \dots, 1)$ for $d = \mathrm{sgn}(\det L) \in \{1, -1\}$: every real invertible matrix factors as a finite product of transvections $I + c E_{i,j}$ ($i \ne j$, connected to $I$ by $t \mapsto I + (1 - t) c E_{i,j}$ of determinant $1$) and a nonsingular diagonal matrix $\mathrm{diag}(\delta_0, \dots, \delta_m)$; each negative pair $(\delta_i, \delta_j)$ connects to $(1, 1)$ by rotating in the $(i, j)$-plane through angle $\pi$ and scaling positive entries linearly, reducing any diagonal matrix smoothly in $\mathrm{GL}_{m+1}(\mathbb{R})$ to $\mathrm{diag}(d, 1, \dots, 1)$ with $d \in \{1, -1\}$; if $\det L > 0$, the intermediate value theorem forces $d = 1$.
+
+Applying this to $L \in \mathrm{GL}_5(\mathbb{R})$ gives a smooth path $P_t \in \mathrm{GL}_5(\mathbb{R})$ ($t \in [0, 1]$) from $P_0 = L$ to $P_1 = D_d$ with $d = \mathrm{sgn}(\det L) \in \{1, -1\}$, and then
+\[
+\int_{\mathbb{R}^4} \bigl((L \circ \mathrm{cap})^*\omega_4\bigr)_y(e_1, e_2, e_3, e_4)\,dy = d \int_{\mathbb{R}^4} (\mathrm{cap}^*\omega_4)_y(e_1, e_2, e_3, e_4)\,dy = -d.
+\]
+
+Indeed, the closed $4$-form $\Omega = ((t, y) \mapsto P_{\sigma_{0,1}(t)}(\mathrm{cap}(y)))^*\omega_4$ on $\mathbb{R} \times \mathbb{R}^4$ obeys $\iota_1^*\Omega - \iota_0^*\Omega = dJ_1$ by Lemma~5.3(1), where the $3$-form $J_1$ vanishes for $\|y\|_2 > 3/16$ (since $\mathrm{cap}(y) = (0, 1)$ is locally constant there), so $\int_{\mathbb{R}^4} (dJ_1)_y(e_1, \dots, e_4)\,dy = 0$ by divergence integration (Lemma~5.2(1)); meanwhile $D_d^*\omega_4 = d\,\omega_4$ by Lemma~5.1(2) (as $D_{-1}$ is an isometry of determinant $-1$), and Lemma~5.6 evaluates the remaining integral as $-1$.
+
+For $q = (q^{(1)}, q^{(2)}) \in \mathbb{R}^4 \times \mathbb{R}^4 = \mathbb{R}^8 \setminus \{0\}$, define the separating ratio
+\[
+\tau_{\times}(q) = \frac{|q^{(2)}|_2^2 - |q^{(1)}|_2^2}{|q|_2^2} \in [-1, 1].
+\]
+
+\begin{proposition}[Generalized Whitehead-product Hopf invariant] % Proposition 6.1
+Let $L_1, L_2 \in \mathrm{GL}_5(\mathbb{R})$ and let $\gamma \in C^\infty(\mathbb{R}, \mathbb{R}^5 \setminus \{0\})$ satisfy $\gamma(s) = L_1(0, 1)$ for all $s \le -5/8$ and $\gamma(s) = L_2(0, 1)$ for all $s \ge 5/8$. Define $W : A(0; 3/4, 5/4) \to \mathbb{R}^5 \setminus \{0\}$ by
+\[
+W(q) = \begin{cases} L_1\bigl(\mathrm{cap}(q^{(2)})\bigr), & \|q^{(2)}\|_2 < 1/4, \\ L_2\bigl(\mathrm{cap}(q^{(1)})\bigr), & \|q^{(2)}\|_2 \ge 1/4 \text{ and } \|q^{(1)}\|_2 < 1/4, \\ \gamma\bigl(\tau_{\times}(q)\bigr), & \|q^{(1)}\|_2 \ge 1/4 \text{ and } \|q^{(2)}\|_2 \ge 1/4. \end{cases}
+\]
+Then $W \in C^\infty(A(0; 3/4, 5/4), \mathbb{R}^5 \setminus \{0\})$, and setting $d_i = \mathrm{sgn}(\det L_i) \in \{1, -1\}$,
+\[
+H(W) = 2 d_1 d_2.
+\]
+\end{proposition}
+
+\begin{proof}
+On $A(0; 3/4, 5/4)$ we have $|q|_2^2 > 9/16$. Whenever $\|q^{(2)}\|_2 < 1/4$, we get $|q^{(2)}|_2^2 < 1/16$, so $|q^{(1)}|_2^2 > 8/16 > 1/16$ (hence $\|q^{(1)}\|_2 > 1/4$, the two tubes are strictly disjoint) and $\tau_{\times}(q) = (2|q^{(2)}|_2^2 - |q|_2^2)/|q|_2^2 < (1/8 - 9/16)/(9/16) = -7/9 < -5/8$; symmetrically, $\|q^{(1)}\|_2 < 1/4$ implies $\tau_{\times}(q) > 5/8$. On the overlap $3/16 < \|q^{(2)}\|_2 < 1/4$, $\mathrm{cap}(q^{(2)}) = (0, 1)$ so $L_1(\mathrm{cap}(q^{(2)})) = L_1(0, 1) = \gamma(\tau_{\times}(q))$, and similarly on $3/16 < \|q^{(1)}\|_2 < 1/4$, $L_2(\mathrm{cap}(q^{(1)})) = L_2(0, 1) = \gamma(\tau_{\times}(q))$. Thus $W$ is $C^\infty$ and nonvanishing on $A(0; 3/4, 5/4)$.
+
+Let $\mathrm{pr}_1, \mathrm{pr}_2 : \mathbb{R}^8 \to \mathbb{R}^4$ be the projections $q \mapsto q^{(1)}$ and $q \mapsto q^{(2)}$, put $\eta_i = (L_i \circ \mathrm{cap})^*\omega_4$ on $\mathbb{R}^4$ (smooth, closed, and supported in $\{\|y\|_2 \le 3/16\}$), and define the globally smooth closed $4$-form $\Omega = \mathrm{pr}_2^*\eta_1 + \mathrm{pr}_1^*\eta_2$ on all of $\mathbb{R}^8$. For every $q \in A(0; 3/4, 5/4)$, we have $W^*\omega_4 = \Omega$ at $q$: on $\{\|q^{(2)}\|_2 < 1/4\}$, $W = L_1 \circ \mathrm{cap} \circ \mathrm{pr}_2$ near $q$ while $\mathrm{pr}_1^*\eta_2 = 0$ (as $\|q^{(1)}\|_2 > 1/4 > 3/16$); on $\{\|q^{(1)}\|_2 < 1/4\}$, $W = L_2 \circ \mathrm{cap} \circ \mathrm{pr}_1$ near $q$ while $\mathrm{pr}_2^*\eta_1 = 0$; and where both $\|q^{(1)}\|_2, \|q^{(2)}\|_2 > 3/16$, $\Omega_q = 0$ while $W = \gamma \circ \tau_{\times}$ near $q$ has differential of rank at most $1$ (factoring through $\mathbb{R}$), so $(W^*\omega_4)_q(v_1, v_2, v_3, v_4) = (\omega_4)_{W(q)}(D\tau_{\times}(q)[v_1]\,\gamma'(\tau_{\times}(q)), \dots) = 0$ by alternatingness of the $4$-form $\omega_4$.
+
+By the Poincare lemma on the star-shaped space $\mathbb{R}^8$ (Lemma~5.3(1)), choose a globally smooth $3$-form $\beta$ on $\mathbb{R}^8$ with $d\beta = \Omega$, and set $\xi = \beta \wedge \Omega$ on $\mathbb{R}^8$. By Proposition~5.4(1), $H(W) = \mathcal{I}_{0, 1}(\xi)$. Note $d\xi = \Omega \wedge \Omega$, and on the standard basis $(e_1, \dots, e_8)$:
+\begin{itemize}
+\item $(\mathrm{pr}_2^*\eta_1 \wedge \mathrm{pr}_2^*\eta_1)_x(e_1, \dots, e_8) = 0$ (as $\mathrm{pr}_2(e_1) = 0$) and $(\mathrm{pr}_1^*\eta_2 \wedge \mathrm{pr}_1^*\eta_2)_x(e_1, \dots, e_8) = 0$ (as $\mathrm{pr}_1(e_5) = 0$);
+\item $\mathrm{pr}_1^*\eta_2 \wedge \mathrm{pr}_2^*\eta_1 = \mathrm{pr}_2^*\eta_1 \wedge \mathrm{pr}_1^*\eta_2$ (degree $4 \cdot 4 = 16$ is even; the block swap $(1\,5)(2\,6)(3\,7)(4\,8)$ is even);
+\item $(\mathrm{pr}_1^*\eta_2 \wedge \mathrm{pr}_2^*\eta_1)_x(e_1, \dots, e_8) = (\eta_2)_{x^{(1)}}(e_1, \dots, e_4)\,(\eta_1)_{x^{(2)}}(e_1, \dots, e_4)$ by block-splitting, which is supported in $\{\|x^{(1)}\|_2 \le 3/16,\; \|x^{(2)}\|_2 \le 3/16\} \subset \{\|x\|_2 \le 7/8\}$.
+\end{itemize}
+
+Applying Lemma~5.2(1) to the compactly supported $C^\infty$ vector field $X(x) = (1 - \Theta_{\mathrm{rad}}(\|x\|_2 - 1)) V_\xi(x)$ (since $1 - \Theta_{\mathrm{rad}}(\|x\|_2 - 1) = 1$ on $\{\|x\|_2 \le 7/8\}$) and Fubini's theorem on $\mathbb{R}^4 \times \mathbb{R}^4$ yields
+\[
+H(W) = \mathcal{I}_{0, 1}(\xi) = \int_{\mathbb{R}^8} 2\,(\eta_2)_{x^{(1)}}(e_1, \dots, e_4)\,(\eta_1)_{x^{(2)}}(e_1, \dots, e_4)\,dx = 2\,(-d_2)\,(-d_1) = 2 d_1 d_2. \qedhere
+\]
+\end{proof}
+
+We now turn Proposition~6.1 into the exact local Hopf-invariant contribution of a transverse double zero with opposing signs of $f_6$.
+
+\begin{proposition}[Local transverse crossing formula] % Proposition 6.2
+Let $\widetilde{g} \in C^\infty(\mathbb{R}^8 \times \mathbb{R}, \mathbb{R}^5)$ and $f_6 \in C^\infty(\mathbb{R}^9, \mathbb{R})$. Let $u_0 \in \mathbb{R}^8$ and $-2 < s_1 < s_2 < 2$ satisfy $\widetilde{g}(u_0, s_1) = \widetilde{g}(u_0, s_2) = 0$, $f_6(u_0, s_1) > 0$, $f_6(u_0, s_2) < 0$, $\widetilde{g}(u_0, s) \ne 0$ for all $s \in [-2, 2] \setminus \{s_1, s_2\}$, and suppose the joint derivative of $(u, t_1, t_2) \mapsto (\widetilde{g}(u, t_1), \widetilde{g}(u, t_2))$ at $(u_0, s_1, s_2)$ is a linear isomorphism $\mathbb{R}^{10} \to \mathbb{R}^{10}$. Then there exist a radius $\delta_0 > 0$, signs $d_1, d_2 \in \{1, -1\}$, and a function $\tau_0 \in C^\infty(\mathbb{R}^8 \setminus \{u_0\}, \mathbb{R})$ such that:
+\begin{enumerate}
+\item For every $u \in \mathbb{R}^8$ with $0 < \|u - u_0\|_2 \le 4\delta_0$, we have $\tau_0(u) \in (-2, 2)$, $\widetilde{g}(u, \tau_0(u)) \ne 0$, $f_6(u, s) < 0$ for every $s \in [-2, \tau_0(u)]$ with $\widetilde{g}(u, s) = 0$, and $f_6(u, s) > 0$ for every $s \in [\tau_0(u), 2]$ with $\widetilde{g}(u, s) = 0$.
+\item For every $0 < \delta \le \delta_0$, we have $H\bigl(w \mapsto \widetilde{g}(u_0 + \delta w, \tau_0(u_0 + \delta w))\bigr) = -2 d_1 d_2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step~1: Linear normal form at $(u_0, s_1, s_2)$.} Write $A_i = D_u \widetilde{g}(u_0, s_i) : \mathbb{R}^8 \to \mathbb{R}^5$ and $v_i = \partial_s \widetilde{g}(u_0, s_i) \in \mathbb{R}^5$ ($i = 1, 2$). Bijectivity of $(h, \sigma_1, \sigma_2) \mapsto (A_1 h + \sigma_1 v_1, A_2 h + \sigma_2 v_2)$ implies that $\ker A_1 \cap \ker A_2 = \{0\}$ and that for each $i$, $h \mapsto A_i h$ has rank at least $4$ with $v_i \notin A_i(\ker A_{3-i})$; counting dimensions ($\dim \ker A_i \ge 3$, $\dim(\ker A_1 + \ker A_2) \le 8$) yields a direct-sum splitting $\mathbb{R}^8 = V_1 \oplus V_2$ with $\dim V_1 = \dim V_2 = 4$, where $V_1 \supseteq \ker A_1$ and $V_2 \supseteq \ker A_2$ are chosen so that $A_1(V_1) \subseteq \mathbb{R} v_1$, $A_2(V_2) \subseteq \mathbb{R} v_2$, and the maps $L_1 : (y, t) \mapsto A_1(E(0, y)) + t v_1$ and $L_2 : (x, t) \mapsto A_2(E(x, 0)) + t v_2$ are linear isomorphisms $\mathbb{R}^5 \to \mathbb{R}^5$. (Explicitly, set $K_i = \{h \in \mathbb{R}^8 : A_i h \in \mathbb{R} v_i\}$; surjectivity onto $\mathbb{R}^5 \times \mathbb{R}^5$ shows $(A_i, v_i) : \mathbb{R}^8 \times \mathbb{R} \to \mathbb{R}^5$ is surjective and hence $\dim K_i = 4$, while injectivity shows $K_1 \cap K_2 = \{0\}$ since $A_1 h = -\sigma_1 v_1$ and $A_2 h = -\sigma_2 v_2$ forces $(h, \sigma_1, \sigma_2) = 0$. Therefore $\mathbb{R}^8 = K_1 \oplus K_2$, giving an isomorphism $E : \mathbb{R}^4 \times \mathbb{R}^4 \to \mathbb{R}^8$ sending $\mathbb{R}^4 \times \{0\}$ onto $K_1$ and $\{0\} \times \mathbb{R}^4$ onto $K_2$; negating one basis vector of $K_1$ if necessary ensures $\det E > 0$.) Write $A_1(E(x, 0)) = \ell_1(x)\,v_1$ and $A_2(E(0, y)) = \ell_2(y)\,v_2$ for linear forms $\ell_1, \ell_2 : \mathbb{R}^4 \to \mathbb{R}$, and put $G(q, s) = \widetilde{g}(u_0 + E q, s)$ for $q = (q^{(1)}, q^{(2)}) \in \mathbb{R}^8$. By Taylor's theorem, there exist $c_L > 0$ and $M \ge 1$ such that $\|L_i z\|_\infty \ge c_L \|z\|_\infty$ for all $z \in \mathbb{R}^5$ and, for $\|q\|_\infty \le 2$ and $|s - s_i| \le 1$,
+\[
+\bigl\|G(q, s) - L_1\bigl(q^{(2)},\; s - s_1 + \ell_1(q^{(1)})\bigr)\bigr\|_\infty \le M\bigl(\|q\|_\infty^2 + (s - s_1)^2\bigr),
+\]
+\[
+\bigl\|G(q, s) - L_2\bigl(q^{(1)},\; s - s_2 + \ell_2(q^{(2)})\bigr)\bigr\|_\infty \le M\bigl(\|q\|_\infty^2 + (s - s_2)^2\bigr).
+\]
+
+Define also $L_2'(y, t) = L_2(y, -t) \in \mathrm{GL}_5(\mathbb{R})$, whose determinant is $-\det L_2$.
+
+\emph{Step~2: Construction of the local separating slice $\tau_0$.} Set $K_* = 1 + \|\ell_1\| + \|\ell_2\| \ge 1$. Pick $\rho_s > 0$ small enough that $f_6(u_0 + E q, s) > 0$ whenever $\|q\|_\infty \le \rho_s$ and $|s - s_1| \le \rho_s$, and $f_6(u_0 + E q, s) < 0$ whenever $\|q\|_\infty \le \rho_s$ and $|s - s_2| \le \rho_s$. Set
+\[
+\varepsilon = \min\left\{\frac{1}{2},\; \rho_s,\; \frac{s_2 - s_1}{4},\; \frac{s_1 + 2}{2},\; \frac{2 - s_2}{2},\; \frac{c_L}{256 K_*^2 M}\right\} > 0, \qquad a = \frac{\varepsilon}{2}.
+\]
+
+Whenever $\|q\|_\infty \le \varepsilon$ and $|s - s_1| \le \varepsilon$, if either ($q \ne 0$ and $\|q^{(2)}\|_2 / \|q\|_2 \ge 1/16$) or ($|s - s_1| > 0$ and $2 K_* \|q\|_\infty \le |s - s_1|$), then the linear term $L_1(q^{(2)}, s - s_1 + \ell_1(q^{(1)}))$ strictly dominates the quadratic remainder $M(\|q\|_\infty^2 + (s - s_1)^2)$, so the entire straight-line segment $(1 - u) G(q, s) + u L_1(q^{(2)}, s - s_1 + \ell_1(q^{(1)}))$ ($u \in [0, 1]$) is nowhere zero; the analogous segment estimate holds near $s_2$ with $L_2$ and $q^{(1)}$. On the compact set $S_{\mathrm{out}} = \{s \in [-2, 2] : |s - s_1| \ge a \text{ and } |s - s_2| \ge a\}$, $G(0, s) \ne 0$, so by continuity and compactness there exists $0 < r_0 \le \min\{\varepsilon, \frac{a}{4 K_*}\}$ such that $G(q, s) \ne 0$ for all $\|q\|_\infty \le r_0$ and $s \in S_{\mathrm{out}}$.
+
+Define the $0$-homogeneous bump $b_{\mathrm{lc}}(\mathrm{pr})(q) = 1 - \sigma_{1/12, 1/8}(\|\mathrm{pr}(q)\|_2 / \|q\|_2) \in C^\infty(\mathbb{R}^8 \setminus \{0\}, [0, 1])$, the smooth background interpolation $m(s) = (s_1 + a) + \sigma_{-1/2, 1/2}(s)\bigl((s_2 - a) - (s_1 + a)\bigr) \in [s_1 + a, s_2 - a] \subseteq S_{\mathrm{out}}$, and
+\[
+\tau_0^{\mathrm{loc}}(q) = m\bigl(\tau_{\times}(q)\bigr) - 2 a\,b_{\mathrm{lc}}(\mathrm{pr}_2)(q) + 2 a\,b_{\mathrm{lc}}(\mathrm{pr}_1)(q), \qquad \tau_0(u) = \tau_0^{\mathrm{loc}}\bigl(E^{-1}(u - u_0)\bigr).
+\]
+
+Observe that $b_{\mathrm{lc}}(\mathrm{pr}_2)(q) > 0$ implies $|q^{(2)}|_2^2 < |q|_2^2 / 64$ and hence $\tau_{\times}(q) < -31/32 < -3/4$, while $b_{\mathrm{lc}}(\mathrm{pr}_1)(q) > 0$ implies $\tau_{\times}(q) > 3/4$. Therefore:
+\begin{itemize}
+\item for $\tau_{\times}(q) \le -1/2$, $\tau_0^{\mathrm{loc}}(q) = s_1 + a(1 - 2 b_{\mathrm{lc}}(\mathrm{pr}_2)(q)) \in [s_1 - a, s_1 + a]$, swinging from $s_1 - a$ (below the root near $s_1$) when $\|q^{(2)}\|_2 / \|q\|_2 \le 1/12$ to $s_1 + a$ when $\|q^{(2)}\|_2 / \|q\|_2 \ge 1/8$;
+\item for $-3/4 \le \tau_{\times}(q) \le 3/4$, both bumps vanish and $\tau_0^{\mathrm{loc}}(q) = m(\tau_{\times}(q)) \in S_{\mathrm{out}}$;
+\item for $\tau_{\times}(q) \ge 1/2$, $\tau_0^{\mathrm{loc}}(q) = s_2 - a(1 - 2 b_{\mathrm{lc}}(\mathrm{pr}_1)(q)) \in [s_2 - a, s_2 + a]$, swinging from $s_2 - a$ up to $s_2 + a$ (above the root near $s_2$) when $\|q^{(1)}\|_2 / \|q\|_2 \le 1/12$.
+\end{itemize}
+
+For $0 < \|q\|_\infty \le r_0$: on $\{\tau_{\times}(q) \le -1/2\}$, either $b_{\mathrm{lc}}(\mathrm{pr}_2)(q) < 1$ (giving $\|q^{(2)}\|_2 / \|q\|_2 \ge 1/12 > 1/16$) or $b_{\mathrm{lc}}(\mathrm{pr}_2)(q) = 1$ (giving $|\tau_0^{\mathrm{loc}}(q) - s_1| = a \ge 4 K_* r_0 \ge 2 K_* \|q\|_\infty$), so the linear homotopy segment is nowhere zero; symmetrically on $\{\tau_{\times}(q) \ge 1/2\}$; and on $(-1/2, 1/2)$, $\tau_0^{\mathrm{loc}}(q) \in S_{\mathrm{out}}$, so $G(q, \tau_0^{\mathrm{loc}}(q)) \ne 0$. Moreover, if $s \in [-2, 2]$ satisfies $G(q, s) = 0$, then $s \notin S_{\mathrm{out}}$: if $|s - s_1| < a$, then $\|q^{(2)}\|_2 / \|q\|_2 < 1/12$ (else the Taylor estimate gives $G(q, s) \ne 0$), forcing $b_{\mathrm{lc}}(\mathrm{pr}_2)(q) = 1$, $\tau_0^{\mathrm{loc}}(q) = s_1 - a < s$, and $f_6(u_0 + E q, s) > 0$; if $|s - s_2| < a$, then $b_{\mathrm{lc}}(\mathrm{pr}_1)(q) = 1$, $\tau_0^{\mathrm{loc}}(q) = s_2 + a > s$, and $f_6(u_0 + E q, s) < 0$. This proves (1) once $4 M_E \delta_0 \le r_0$ (where $M_E \ge \|E^{-1}\|$ also bounds the $\mathrm{GL}_8^+(\mathbb{R})$ path below).
+
+\emph{Step~3: Three-stage homotopy to the generalized Whitehead product.} Since $\det E > 0$, choose a smooth path $P^E_t \in \mathrm{GL}_8(\mathbb{R})$ ($t \in [0, 1]$) from $P^E_0 = E$ to $P^E_1 = I$, and take $\delta_0 > 0$ so small that $4 M_E \delta_0 \le r_0$ where $M_E = 1 + \|E^{-1}\| \max\{1, \sup_{t \in [0, 1], \|q\|_\infty \le 2} \|P^E_t q\|_\infty\}$. Let $0 < \delta \le \delta_0$ and consider $q \in A(0; 3/4, 5/4)$:
+\begin{enumerate}
+\item By Proposition~5.4(2) and $0$-homogeneity of $\tau_0^{\mathrm{loc}}$, pulling back along $P^E_t$ gives $H(w \mapsto \widetilde{g}(u_0 + \delta w, \tau_0(u_0 + \delta w))) = H(q \mapsto G(\delta q, \tau_0^{\mathrm{loc}}(q)))$.
+\item Setting $\mu_1(s) = 1 - \sigma_{-9/16, -1/2}(s)$, $\mu_2(s) = \sigma_{1/2, 9/16}(s)$, and $\nu(s) = 1 - \sigma_{-3/4, -5/8}(s) + \sigma_{5/8, 3/4}(s)$, we first linearly blend $G(\delta q, \tau_0^{\mathrm{loc}}(q))$ with $\mu_1(\tau_{\times}(q))\,L_1(\delta q^{(2)}, a(1 - 2 b_{\mathrm{lc}}(\mathrm{pr}_2)(q)) + \ell_1(\delta q^{(1)}))$ and $\mu_2(\tau_{\times}(q))\,L_2'(\delta q^{(1)}, a(1 - 2 b_{\mathrm{lc}}(\mathrm{pr}_1)(q)) - \ell_2(\delta q^{(2)}))$, and then contract $\delta q$ to $\nu(\tau_{\times}(q))\,\delta q$ (which stays nonvanishing because $\nu(\tau_{\times}(q)) = 1$ wherever either $b_{\mathrm{lc}} > 0$, while $|a| > |\ell_i|$ where $b_{\mathrm{lc}} = 0$).
+\item Rescaling by $a^{-1} > 0$ leaves $H$ unchanged (Proposition~5.4(2)) and produces on $\{-5/8 \le \tau_{\times}(q) \le 5/8\}$ the bridge $\gamma(\tau_{\times}(q))$, where
+\[
+\gamma(s) = a^{-1}\Bigl((1 - \mu_1(s) - \mu_2(s))\,G(0, m(s)) + \mu_1(s)\,L_1(0, a) + \mu_2(s)\,L_2'(0, a)\Bigr) \in C^\infty(\mathbb{R}, \mathbb{R}^5 \setminus \{0\})
+\]
+satisfies $\gamma(s) = L_1(0, 1)$ for $s \le -9/16$ and $\gamma(s) = L_2'(0, 1)$ for $s \ge 9/16$. On $\{\tau_{\times}(q) < -9/16\}$ (respectively $\{\tau_{\times}(q) > 9/16\}$), a straight-line homotopy inside $L_1$ (respectively $L_2'$) deforms $a^{-1}(\nu(\tau_{\times}(q))\delta q^{(2)}, a(1 - 2 b_{\mathrm{lc}}(\mathrm{pr}_2)(q)) + \ell_1(\nu(\tau_{\times}(q))\delta q^{(1)}))$ into $\mathrm{cap}(q^{(2)})$ (respectively $\mathrm{cap}(q^{(1)})$), staying nonvanishing because for $\|y\|_2 \le 1/16$ both fifth coordinates are negative (as $b_{\mathrm{lc}} = 1$ and $\mathrm{cap}_5 = -1$), for $\|y\|_2 \ge 3/16$ both fifth coordinates are positive (as $b_{\mathrm{lc}} = 0$ and $\mathrm{cap}_5 = +1$), and for $1/16 < \|y\|_2 < 3/16$ we have $\nu(\tau_{\times}(q)) = 1$ and $\sin\theta_{\mathrm{c}}(\|y\|_2) > 0$, so the first four coordinates are a strictly positive multiple of $y \ne 0$.
+\end{enumerate}
+
+Applying Proposition~6.1 to $(L_1, L_2', \gamma)$ gives $H = 2 d_1 d_2' = -2 d_1 d_2$ with $d_1 = \mathrm{sgn}(\det L_1) \in \{1, -1\}$ and $d_2 = -d_2' = \mathrm{sgn}(\det L_2) \in \{1, -1\}$.
+\end{proof}
+
+\subsection{Generic quadratic perturbation, global separating slice, and non-existence of smooth extensions}
+
+\begin{lemma}[Generic quadratic perturbation] % Lemma 6.3
+For every $g_0 \in C^\infty(\mathbb{R}^9, \mathbb{R}^5)$, there exist $a, b, c \in \mathbb{R}^5$ such that:
+\begin{enumerate}
+\item For every $s \in [-2, 2]$, $\|a + s b + s^2 c\|_2 < 1/2$.
+\item For all $u \in \mathbb{R}^8$ and $s_1 < s_2$ satisfying $g_0(u, s_1) + a + s_1 b + s_1^2 c = g_0(u, s_2) + a + s_2 b + s_2^2 c = 0$, the Frechet derivative of $(u', t_1, t_2) \mapsto (g_0(u', t_1) + a + t_1 b + t_1^2 c, g_0(u', t_2) + a + t_2 b + t_2^2 c)$ at $(u, s_1, s_2)$ is bijective.
+\item There do not exist $u \in \mathbb{R}^8$ and $s_1 < s_2 < s_3$ such that $g_0(u, s_i) + a + s_i b + s_i^2 c = 0$ for $i = 1, 2, 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Observe first that if $A$ and $B$ are real vector spaces of the same finite dimension $d$, $U \subseteq A$ is open, $\Theta \in C^\infty(U, B)$, and $S \subseteq U$ consists of critical points where $D\Theta(x)$ is not injective, then $\mathcal{L}_B(\Theta(S)) = 0$ (identify $A \cong B \cong \mathbb{R}^d$; at every point of $S$, $\det D\Theta(x) = 0$, so the standard zero-determinant Haar-null theorem gives $\mathcal{L}_B(\Theta(S)) = 0$).
+\begin{enumerate}
+\item \emph{Ruling out triple zeros.} On $U_3 = \{(u, s_1, s_2, s_3, w) \in \mathbb{R}^8 \times \mathbb{R}^3 \times \mathbb{R}^4 : s_1 < s_2 < s_3\}$ (dimension $15$), define $\Theta_3 : U_3 \to (\mathbb{R}^5)^3$ (dimension $15$) sending $(u, s_1, s_2, s_3, w)$ to the unique triple $(c, a, b)$ such that $a + s_i b + s_i^2 c = -g_0(u, s_i)$ for $i = 1, 2, 3$ (given explicitly by the $C^\infty$ Lagrange--Vandermonde interpolation formulas with weights $w_i = \prod_{j \ne i} (s_i - s_j)^{-1}$, independent of $w \in \mathbb{R}^4$). Because $\Theta_3$ does not depend on the $4$-dimensional dummy factor $w$, $D\Theta_3$ vanishes on $\{0\} \times \mathbb{R}^4$ everywhere on $U_3$, so $\mathcal{L}^{15}(\Theta_3(U_3)) = 0$. Enlarging $\Theta_3(U_3)$ to a Borel null set $T \subseteq (\mathbb{R}^5)^3$ and applying Tonelli's theorem on $\mathbb{R}^5 \times \mathbb{R}^{10}$, almost every $c \in \mathbb{R}^5$ has $\mathcal{L}^{10}(\{(a, b) : (c, a, b) \in T\}) = 0$. Fix such a $c$ in the open ball $B_\infty(0, 1/45) \subset \mathbb{R}^5$.
+\item \emph{Transversality of double zeros for fixed $c$.} On $U_2 = \{(u, s_1, s_2) \in \mathbb{R}^8 \times \mathbb{R}^2 : s_1 < s_2\}$ (dimension $10$), define $\Theta_2 : U_2 \to (\mathbb{R}^5)^2$ (dimension $10$) sending $(u, s_1, s_2)$ to the unique pair $(a, b)$ satisfying $a + s_i b = y_i$ ($i = 1, 2$), where $y_i = -g_0(u, s_i) - s_i^2 c$, namely
+\[
+b = \frac{y_2 - y_1}{s_2 - s_1}, \qquad a = \frac{s_2 y_1 - s_1 y_2}{s_2 - s_1}.
+\]
+\end{enumerate}
+
+If $(u, s_1, s_2) \in U_2$ and $(a, b) = \Theta_2(u, s_1, s_2)$ has a non-injective derivative for $\Phi_{a,b}(u', t_1, t_2) = (g_0(u', t_1) + a + t_1 b + t_1^2 c, g_0(u', t_2) + a + t_2 b + t_2^2 c)$, pick a nonzero tangent vector $\delta = (\delta u, \delta s_1, \delta s_2) \in \ker D\Phi_{a,b}(u, s_1, s_2)$; differentiating the identity $(a, b) = \Theta_2$ via $y_i + \delta y_i = (a + \delta a) + (s_i + \delta s_i)(b + \delta b)$ shows $\delta a + s_i \delta b = -D_i\Phi_{a,b}(u, s_1, s_2)[\delta] = 0$ for $i = 1, 2$, and since $s_1 \ne s_2$ this forces $(\delta a, \delta b) = D\Theta_2(u, s_1, s_2)[\delta] = 0$, so $(u, s_1, s_2)$ is a critical point of $\Theta_2$. Hence the set of non-transverse parameters $(a, b)$ has $\mathcal{L}^{10}$-measure zero.
+
+Since $\mathcal{L}^{10}(B_\infty(0, 1/45) \times B_\infty(0, 1/45)) > 0$, we may choose $(a, b) \in B_\infty(0, 1/45)^2$ outside the union of the two $\mathcal{L}^{10}$-null sets. Every $v \in B_\infty(0, 1/45)$ satisfies $\|v\|_2 \le \sqrt{5}/45 < 3/45 = 1/15$, so for $|s| \le 2$, $\|a + s b + s^2 c\|_2 \le \|a\|_2 + 2\|b\|_2 + 4\|c\|_2 < \frac{7}{15} < \frac{1}{2}$, and both (2) and (3) hold (for finite-dimensional maps $\mathbb{R}^{10} \to \mathbb{R}^{10}$, injectivity of $D\Phi_{a,b}$ is equivalent to bijectivity).
+\end{proof}
+
+\begin{theorem}[No smooth extension of $\Sigma$] % Theorem 6.4
+There is no mapping $F \in C^\infty(\mathbb{R}^9, \mathbb{R}^6)$ satisfying $\|F(q)\|_2 = 1$ for all $q \in \mathbb{R}^9$ and $F(q) = \Sigma(q)$ for all $q \in S^8$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that such an $F$ exists. Define the radial clamping function $r_{\mathrm{d}}(r) = (1 - \sigma_{1/2, 5/8}(r)) r + \sigma_{1/2, 5/8}(r)$ and replace $F$ by $F_1 \in C^\infty(\mathbb{R}^9, S^5)$, where $F_1(q) = F(q)$ for $\|q\|_2 \le 1/2$ and $F_1(q) = F\bigl(\frac{r_{\mathrm{d}}(\|q\|_2)}{\|q\|_2}\,q\bigr)$ for $\|q\|_2 > 1/2$. Then $\|F_1(q)\|_2 = 1$ everywhere and, whenever $\|q\|_2 \ge 5/8$, we have $r_{\mathrm{d}}(\|q\|_2) = 1$ and $F_1(q) = F(q/\|q\|_2) = \Sigma(q/\|q\|_2) = \Sigma(q)$ by Lemma~4.1(1).
+
+Write $F_1 = (g_0, f_6) \in \mathbb{R}^5 \times \mathbb{R}$ and apply Lemma~6.3 to $g_0$, obtaining $a, b, c \in \mathbb{R}^5$. Set $\widetilde{g}(u, s) = g_0(u, s) + a + s b + s^2 c$ for $(u, s) \in \mathbb{R}^8 \times \mathbb{R}$. We record three boundary facts:
+\begin{itemize}
+\item For every $u \in \mathbb{R}^8$ and $s \in [-2, 2]$ with $\widetilde{g}(u, s) = 0$, we have $\|g_0(u, s)\|_2 = \|a + s b + s^2 c\|_2 < 1/2$, so $f_6(u, s)^2 = 1 - |g_0(u, s)|_2^2 > 3/4 > 0$ and in particular $f_6(u, s) \ne 0$.
+\item Whenever $\|(u, s)\|_2 \ge 5/8$ and $s \ne 0$, since $F_1(u, s) = \Sigma(u, s)$ and $\mu_{\mathrm{s}}(\|u\|_2 / \|(u, s)\|_2) \le \|u\|_2 / \|(u, s)\|_2 < 1$, the sixth coordinate $f_6(u, s)$ has the exact same strict sign as $s$.
+\item Whenever $\|u\|_2 \ge 5/8$, Lemma~4.1(2) gives $g_0(u, 0) = h_{\mathbb{H}}(u) \in S^4$, so $\|\widetilde{g}(u, 0)\|_2 \ge 1 - \|a\|_2 > 1/2 > 0$ and in particular $\widetilde{g}(u, 0) \ne 0$.
+\end{itemize}
+
+Consider the crossing set
+\begin{multline*}
+X = \bigl\{(u, s_1, s_2) \in \mathbb{R}^8 \times [-2, 2]^2 : \|u\|_2 \le \tfrac{3}{4},\; s_1 \le s_2,\\
+\widetilde{g}(u, s_1) = \widetilde{g}(u, s_2) = 0,\; f_6(u, s_1) \ge 0,\; f_6(u, s_2) \le 0\bigr\}.
+\end{multline*}
+
+Clearly $X$ is compact. For every $(u, s_1, s_2) \in X$, since $f_6$ cannot vanish at zeros of $\widetilde{g}$, we have $f_6(u, s_1) > 0 > f_6(u, s_2)$ and hence $s_1 < s_2$; by the sign property of $f_6$ for $\|(u, s)\|_2 \ge 5/8$, we must also have $\|u\|_2 < 5/8$ (else $\widetilde{g}(u, 0) \ne 0$ and $f_6(u, s_1) > 0$ forces $s_1 > 0$, whence $s_2 > 0$ and $f_6(u, s_2) > 0$, contradiction) and $-3/4 < s_1 < s_2 < 3/4$. Furthermore, at each $(u, s_1, s_2) \in X$, the joint derivative of $(u', t_1, t_2) \mapsto (\widetilde{g}(u', t_1), \widetilde{g}(u', t_2))$ is invertible by Lemma~6.3(2), so by the inverse function theorem $(u, s_1, s_2)$ is an isolated point of $X$. By compactness, $X$ is finite; write $X = \{(u_1, s_{1,1}, s_{1,2}), \dots, (u_r, s_{r,1}, s_{r,2})\}$. The base points $u_1, \dots, u_r \in B_2(0, 5/8)$ are pairwise distinct because if $u_j = u_k$ with $(s_{j,1}, s_{j,2}) \ne (s_{k,1}, s_{k,2})$, then $\{s_{j,1}, s_{j,2}, s_{k,1}, s_{k,2}\}$ contains at least three distinct zeros of $s \mapsto \widetilde{g}(u_j, s)$, contradicting Lemma~6.3(3). For the same reason, $\widetilde{g}(u_j, s) \ne 0$ for all $s \in [-2, 2] \setminus \{s_{j,1}, s_{j,2}\}$.
+
+Apply Proposition~6.2 at each $(u_j, s_{j,1}, s_{j,2})$ ($1 \le j \le r$) to obtain $\delta_j > 0$, signs $d_{j,1}, d_{j,2} \in \{1, -1\}$, and local separating slices $\tau_j \in C^\infty(\mathbb{R}^8 \setminus \{u_j\}, \mathbb{R})$. Choose $0 < \delta \le 1/24$ so small that $\delta \le \delta_j$ and $\|u_j\|_2 + 3\delta \le 3/4$ for all $j$, and $\|u_j - u_k\|_2 \ge 6\delta$ for all $j \ne k$.
+
+We now patch the local slices $\tau_j$ into a global separating slice $\tau_{\mathrm{g}} \in C^\infty(B_2(0, 5/4) \setminus \{u_1, \dots, u_r\}, \mathbb{R})$. Call $s \in \mathbb{R}$ \emph{separating at} $u \in \mathbb{R}^8$ if $s \in (-2, 2)$, $\widetilde{g}(u, s) \ne 0$, $f_6(u, t) < 0$ for all $t \in [-2, s]$ with $\widetilde{g}(u, t) = 0$, and $f_6(u, t) > 0$ for all $t \in [s, 2]$ with $\widetilde{g}(u, t) = 0$. The set of separating values at a fixed $u$ is manifestly an interval (convex): if $s_a$ and $s_b$ are both separating at $u$, then every $s \in [\min(s_a, s_b), \max(s_a, s_b)]$ is separating at $u$. Moreover:
+\begin{enumerate}
+\item For every $u \in \overline{B}_2(0, 3/4) \setminus \{u_1, \dots, u_r\}$, the compact sets $Z_-(u) = \{-2\} \cup \{t \in [-2, 2] : \widetilde{g}(u, t) = 0,\; f_6(u, t) \le 0\}$ and $Z_+(u) = \{2\} \cup \{t \in [-2, 2] : \widetilde{g}(u, t) = 0,\; f_6(u, t) \ge 0\}$ satisfy $x = \max Z_-(u) < \min Z_+(u) = y$ (since $u \notin \{u_1, \dots, u_r\}$ precludes any $(u, t_1, t_2) \in X$, while $f_6(u, -2) < 0 < f_6(u, 2)$), so the midpoint $s = \frac{1}{2}(x + y) \in (-2, 2)$ is separating at $u$.
+\item If $s$ is separating at $u$, then $s$ remains separating on $B_2(u, 4\varepsilon_u)$ for some $\varepsilon_u > 0$, because the projection onto $\mathbb{R}^8$ of the compact bad set $\{(v, t) \in \overline{B}_\infty(u, 1) \times [-2, 2] : \widetilde{g}(v, t) = 0 \text{ and } (t = s \text{ or } (t \le s \text{ and } f_6(v, t) \ge 0) \text{ or } (s \le t \text{ and } f_6(v, t) \le 0))\}$ is closed and misses $u$.
+\item Covering the compact perforated ball $K_x = \{u \in \mathbb{R}^8 : \|u\|_2 \le 3/4 \text{ and } \|u - u_j\|_2 \ge 2\delta \text{ for all } j\}$ by finitely many balls $B_\infty(p_\alpha, \varepsilon_{p_\alpha})$ ($\alpha \in I$, noting $\|v - p_\alpha\|_2 \le \sqrt{8}\|v - p_\alpha\|_\infty < 3\varepsilon_{p_\alpha}$) with separating constants $s_\alpha$, setting $\chi_\alpha(u) = 1 - \sigma_{(3\varepsilon_{p_\alpha})^2, (4\varepsilon_{p_\alpha})^2}(|u - p_\alpha|_2^2)$ (so $\sum_{\alpha \in I} \chi_\alpha > 0$ on $K_x$), and forming $\tau_{\mathrm{r}}(u) = (\sum_{\alpha \in I} \chi_\alpha(u) s_\alpha)/(\sum_{\alpha \in I} \chi_\alpha(u))$ and $\tau_{\mathrm{o}}(u) = (1 - \sigma_{11/16, 3/4}(\|u\|_2))\,\tau_{\mathrm{r}}(u)$ produces a separating value $\tau_{\mathrm{o}}(u)$ for every $u \in K_x$ (using interval convexity and the fact that $0$ is separating whenever $\|u\|_2 \ge 5/8$, hence whenever $\|u\|_2 > 11/16$).
+\item Setting $\psi_j(u) = 1 - \sigma_{2\delta, 3\delta}(\|u - u_j\|_2)$ (whose supports $\overline{B}_2(u_j, 3\delta)$ are pairwise disjoint and contained in $\overline{B}_2(0, 3/4)$) and
+\[
+\tau_{\mathrm{g}}(u) = \left(1 - \sum_{j=1}^r \psi_j(u)\right) \tau_{\mathrm{o}}(u) + \sum_{j=1}^r \psi_j(u)\,\tau_j(u)
+\]
+yields $\tau_{\mathrm{g}} \in C^\infty(B_2(0, 5/4) \setminus \{u_1, \dots, u_r\}, \mathbb{R})$ such that $\tau_{\mathrm{g}}(u) = 0$ for $\|u\|_2 \ge 3/4$, $\tau_{\mathrm{g}}(u) = \tau_j(u)$ for $0 < \|u - u_j\|_2 \le 2\delta$, and $\widetilde{g}(u, \tau_{\mathrm{g}}(u)) \ne 0$ for all $u \in B_2(0, 5/4) \setminus \{u_1, \dots, u_r\}$ (on each collar $2\delta < \|u - u_j\|_2 < 3\delta$, both $\tau_{\mathrm{o}}(u)$ and $\tau_j(u)$ are separating at $u$, hence so is their convex combination $\tau_{\mathrm{g}}(u)$; for $\|u\|_2 \ge 3/4$, $\tau_{\mathrm{g}}(u) = 0$ and $\widetilde{g}(u, 0) \ne 0$).
+\end{enumerate}
+
+Set $G(u) = \widetilde{g}(u, \tau_{\mathrm{g}}(u)) \in C^\infty(B_2(0, 5/4) \setminus \{u_1, \dots, u_r\}, \mathbb{R}^5 \setminus \{0\})$. On the outer annulus $A(0; 3/4, 5/4)$, we have $\tau_{\mathrm{g}}(u) = 0$ and $G(u) = g_0(u, 0) + a = h_{\mathbb{H}}(u) + a$. Since $\|h_{\mathbb{H}}(u)\|_2 = 1$ and $\|a\|_2 < 1/2$, the linear homotopy $(t, u) \mapsto h_{\mathbb{H}}(u) + t a$ ($t \in [0, 1]$) vanishes nowhere on $A(0; 3/4, 5/4)$, so Proposition~5.4(2) and Lemma~5.5(2) yield
+\[
+H(G) = H(h_{\mathbb{H}}) = 1.
+\]
+
+On the other hand, applying Proposition~5.4(3) to $G$ (note $0 < \delta \le 1/24 \le 1/4$, $\|u_j\|_2 + 2\delta \le 3/4$, and $\|u_j - u_k\|_2 \ge 6\delta > 4\delta$), observing that on each inner annulus $y \in A(0; 3/4, 5/4)$ we have $0 < \|(u_j + \delta y) - u_j\|_2 = \delta\|y\|_2 < \frac{5}{4}\delta < 2\delta$ so $\tau_{\mathrm{g}}(u_j + \delta y) = \tau_j(u_j + \delta y)$, and applying Proposition~6.2(2) at each $j = 1, \dots, r$ yields
+\[
+H(G) = \sum_{j=1}^r H\bigl(y \mapsto \widetilde{g}(u_j + \delta y, \tau_j(u_j + \delta y))\bigr) = \sum_{j=1}^r (-2 d_{j,1} d_{j,2}) = 2 m,
+\]
+where $m = \sum_{j=1}^r (-\varepsilon_j) \in \mathbb{Z}$ with $\varepsilon_j = d_{j,1} d_{j,2} \in \{1, -1\}$. Thus $1 = 2 m$ in $\mathbb{Z}$, a contradiction.
+\end{proof}
+
+\subsection{Proofs of Theorem~1.2, Corollary~1.3, and Proposition~1.4, and concluding remarks}
+
+\begin{proof}[Proof of Theorem~1.2]
+Let $f \in C^1(\mathbb{R}^9, \mathbb{R}^{11})$ and $p_0 \in \mathbb{R}^9$ be given by Theorem~4.6. Then $f$ satisfies the contact condition at every point of $\mathbb{R}^9$. If $f$ were locally uniformly approximable by $C^\infty$ contact mappings, then in particular $f$ would be locally uniformly approximable at $p_0$, so Theorem~4.6 would produce $F \in C^\infty(\mathbb{R}^9, \mathbb{R}^6)$ with $\|F(q)\|_2 = 1$ everywhere and $F|_{S^8} = \Sigma$, contradicting Theorem~6.4.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~1.3]
+Let $k \ge 9$, let $f_0 \in C^1(\mathbb{R}^9, \mathbb{R}^{11})$ and $p_0 \in \mathbb{R}^9$ be given by Theorem~4.6, and define the linear projection $\mathrm{pr} : \mathbb{R}^k \to \mathbb{R}^9$, $\mathrm{pr}(q_1, \dots, q_k) = (q_1, \dots, q_9)$, and its right inverse $\mathrm{em} : \mathbb{R}^9 \to \mathbb{R}^k$, $\mathrm{em}(x) = (x, 0)$ (so $\mathrm{pr} \circ \mathrm{em} = \mathrm{id}_{\mathbb{R}^9}$). Put $f = f_0 \circ \mathrm{pr} \in C^1(\mathbb{R}^k, \mathbb{R}^{11})$. By the chain rule, $f$ is a contact mapping at every $q \in \mathbb{R}^k$. If $f$ were locally uniformly approximable by $C^\infty$ contact mappings on an open neighborhood $U \subseteq \mathbb{R}^k$ of $\mathrm{em}(p_0)$, then for every $\varepsilon > 0$ and every smooth contact map $g \in C^\infty(U, \mathbb{R}^{11})$ with $\sup_{z \in U} \|f(z) - g(z)\|_\infty < \varepsilon$, the restriction $g \circ \mathrm{em} \in C^\infty(\mathrm{em}^{-1}(U), \mathbb{R}^{11})$ on the open neighborhood $\mathrm{em}^{-1}(U) \ni p_0$ would be a smooth contact map satisfying $\|(g \circ \mathrm{em})(x) - f_0(x)\|_\infty = \|g(\mathrm{em}(x)) - f(\mathrm{em}(x))\|_\infty < \varepsilon$ for all $x \in \mathrm{em}^{-1}(U)$, again contradicting Theorems 4.6 and 6.4.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~1.4]
+Let $k \ge 0$ and let $f : \mathbb{R}^k \to \mathbb{R}^0 \times \mathbb{R}^0 \times \mathbb{R}$ be a $C^1$ contact mapping, with scalar component $z : \mathbb{R}^k \to \mathbb{R}$. Since the sum over $i \in \emptyset$ is empty, the contact condition says $Dz(p)[v] = 0$ for every $p, v \in \mathbb{R}^k$. For any $q \in \mathbb{R}^k$, the function $t \mapsto z(t q)$ on $[0, 1]$ has derivative $Dz(t q)[q] = 0$ everywhere, so $z(q) = z(0)$ by the mean value theorem. Hence $f$ is identically equal to the constant map $q \mapsto f(0)$, which is of class $C^\infty$, satisfies the contact condition everywhere on $\mathbb{R}^k$, and approximates $f$ with error $0 < \varepsilon$ for every $\varepsilon > 0$.
+\end{proof}
+
+\begin{remark}[Dimensional threshold and open low-dimensional cases] % Remark 6.5
+The mechanism of Theorem~1.2 applies whenever an integer pair $(n, k)$ satisfies two conditions: (i) the $n$-dimensional tensor-product cardinal B-spline refinement with vertical replication $S \asymp \lambda^{-2}$ fits into $\mathbb{R}^k$ with derivative contraction $\lambda/\rho < 1$, which requires $N \asymp \lambda^{-(n+2)} \ll \rho^{-k}$ for some $\rho \gg \lambda$, that is, $k > n + 2$; and (ii) the homotopy group $\pi_{k-1}(S^n)$ is nontrivial. For $n = 5$ and $k = 9$, we have $k = n + 3 > n + 2$ and $\pi_8(S^5) \cong \mathbb{Z}_{24} \ne 0$, realized by the suspended quaternionic Hopf map with an elementary mod-$2$ Whitehead obstruction. The same construction applies in lower dimensions once $k > n + 2$ and $\pi_{k-1}(S^n) \ne 0$ (for instance $n = 3$, $k = 7$ via the suspended complex Hopf map in $\pi_6(S^3) \cong \mathbb{Z}_{12}$, $n = 2$, $k = 5$ via $\pi_4(S^2) \cong \mathbb{Z}_2$, or $n = 3$, $k = 6$ via $\pi_5(S^3) \cong \mathbb{Z}_2$), provided one replaces the unstable Hopf invariant on $S^7$ by the corresponding torsion invariant in $\pi_{k-1}(S^n)$. By contrast, for the first Heisenberg group $\mathbb{H}^1 = \mathbb{R}^3$ ($n = 1$), since $\pi_{k-1}(S^1) = 0$ for all $k \ge 3$, front-sphere homotopy obstructions vanish identically, and Question~1 of Hajlasz~\cite{ref9} on smooth contact approximation for $C^1$ contact mappings $f : \mathbb{R}^2 \to \mathbb{R}^3$ remains an intriguing open problem.
+\end{remark}
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+Z. M. Balogh, P. Hajlasz, and K. Wildrick, \emph{Weak contact equations for mappings into Heisenberg groups}, Indiana Univ. Math. J. \textbf{63} (2014), no. 6, 1839--1873, \url{https://doi.org/10.1512/iumj.2014.63.5411}.
+
+\bibitem{ref2}
+H. B. Curry and I. J. Schoenberg, \emph{On Polya frequency functions IV: The fundamental spline functions and their limits}, J. Analyse Math. \textbf{17} (1966), no. 1, 71--107, \url{https://doi.org/10.1007/BF02788653}.
+
+\bibitem{ref3}
+Y. Eliashberg and N. Mishachev, \emph{Introduction to the h-Principle}, Graduate Studies in Mathematics, vol. 48, American Mathematical Society, Providence, RI, 2002, \url{https://doi.org/10.1090/gsm/048}.
+
+\bibitem{ref4}
+P. Goldstein and P. Hajlasz, \emph{$C^1$ mappings in $\mathbb{R}^5$ with derivative of rank at most $3$ cannot be uniformly approximated by $C^2$ mappings with derivative of rank at most $3$}, J. Math. Anal. Appl. \textbf{468} (2018), no. 2, 1108--1114, \url{https://doi.org/10.1016/j.jmaa.2018.08.060}.
+
+\bibitem{ref5}
+P. Goldstein and P. Hajlasz, \emph{Smooth approximation of mappings with rank of the derivative at most $1$}, Calc. Var. Partial Differential Equations \textbf{62} (2023), no. 3, Paper No. 88, \url{https://doi.org/10.1007/s00526-022-02408-z}.
+
+\bibitem{ref6}
+P. Goldstein, P. Hajlasz, and P. Pankka, \emph{Topologically nontrivial counterexamples to Sard's theorem}, Int. Math. Res. Not. \textbf{2020} (2020), no. 20, 7073--7096, \url{https://doi.org/10.1093/imrn/rny179}.
+
+\bibitem{ref7}
+M. Gromov, \emph{Carnot--Caratheodory spaces seen from within}, in \emph{Sub-Riemannian Geometry}, Progress in Mathematics, vol. 144, Birkhauser, Basel, 1996, pp. 79--323, \url{https://doi.org/10.1007/978-3-0348-9210-0_2}.
+
+\bibitem{ref8}
+P. Hajlasz, \emph{The $(n+1)$-Lipschitz homotopy group of the Heisenberg group $\mathbb{H}^n$}, Proc. Amer. Math. Soc. \textbf{146} (2018), no. 3, 1305--1308, \url{https://doi.org/10.1090/proc/13811}.
+
+\bibitem{ref9}
+Piotr Hajlasz, \emph{Contact geometry: approximation of Legendrian mappings}, MathOverflow question 312270, asked October 8, 2018, edited March 9, 2019, \url{https://mathoverflow.net/questions/312270}.
+
+\bibitem{ref10}
+P. Hajlasz, A. Schikorra, and J. T. Tyson, \emph{Homotopy groups of spheres and Lipschitz homotopy groups of Heisenberg groups}, Geom. Funct. Anal. \textbf{24} (2014), no. 1, 245--268, \url{https://doi.org/10.1007/s00039-014-0261-z}.
+
+\bibitem{ref11}
+H. Hopf, \emph{Uber die Abbildungen von Spharen auf Sphare niedrigerer Dimension}, Fund. Math. \textbf{25} (1935), 427--440, \url{https://doi.org/10.4064/fm-25-1-427-440}.
+
+\bibitem{ref12}
+R. Kaufman, \emph{A singular map of a cube onto a square}, J. Differential Geom. \textbf{14} (1979), no. 4, 593--594, \url{https://doi.org/10.4310/jdg/1214435238}.
+
+\bibitem{ref13}
+A. Sard, \emph{The measure of the critical values of differentiable maps}, Bull. Amer. Math. Soc. \textbf{48} (1942), no. 12, 883--890, \url{https://doi.org/10.1090/S0002-9904-1942-07811-6}.
+
+\bibitem{ref14}
+S. Wenger and R. Young, \emph{Lipschitz homotopy groups of the Heisenberg groups}, Geom. Funct. Anal. \textbf{24} (2014), no. 1, 387--402, \url{https://doi.org/10.1007/s00039-014-0264-9}.
+
+\bibitem{ref15}
+G. W. Whitehead, \emph{A generalization of the Hopf invariant}, Ann. of Math. (2) \textbf{51} (1950), no. 1, 192--237, \url{https://doi.org/10.2307/1969506}.
+
+\bibitem{ref16}
+J. H. C. Whitehead, \emph{An expression of Hopf's invariant as an integral}, Proc. Nat. Acad. Sci. U.S.A. \textbf{33} (1947), no. 5, 117--123, \url{https://doi.org/10.1073/pnas.33.5.117}.
+\end{thebibliography}
+
+\end{document}

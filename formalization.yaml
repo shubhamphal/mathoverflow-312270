@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Failure of Local Smooth Approximation for Continuously Differentiable Contact Mappings (MathOverflow 312270)"
+  description: >-
+    Unconditional Lean 4 negative resolution of Question 2 of MathOverflow
+    question 312270 ("Contact geometry: approximation of Legendrian mappings",
+    posed on October 8, 2018 and edited on March 9, 2019 by Piotr Hajlasz),
+    accompanied by the AMS LaTeX paper in paper/mathoverflow_312270.tex.
+    Equipping R^{2n+1} = R^n x R^n x R with the standard Heisenberg contact
+    1-form alpha = dz - sum_{i=1}^n y_i dx_i, we construct a globally C^1
+    contact mapping f : R^9 -> R^{11} (n = 5, k = 9) that is not locally
+    uniformly approximable by C^infty contact mappings, extend the negative
+    answer to every source dimension k >= 9 with target R^{11}, and establish
+    the degenerate n = 0 affirmative baseline for all k >= 0. The proof is
+    completely self-contained over Mathlib, combining the iterated two-scale
+    refinement of the degree-4 cardinal B-spline on R^5, exact 1-jet gauge
+    contactomorphisms glued across a vertically replicated stack of punctured
+    Legendrian pillows via an l^32 collar gauge, a Cantor iteration driven by
+    the smoothed suspension S^8 -> S^5 of the quaternionic Hopf map S^7 -> S^4,
+    smooth Morse-Sard omission reducing local smooth contact approximation to a
+    smooth extension R^9 -> S^5, and a self-contained Cech-de Rham Hopf
+    invariant and mod-2 generalized Whitehead-product crossing obstruction.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+  homepage: "https://github.com/shubhamphal/mathoverflow-312270"
+
+classification:
+  arxiv: ["math.AT", "math.DG", "math.GT", "math.SG"]
+  msc2020: ["53C17", "53D10", "55Q25", "57R45", "58C25"]
+
+sources:
+  - title: "Failure of Local Smooth Approximation for Continuously Differentiable Contact Mappings"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_312270.tex"
+    relationship: "other"
+    note: "Original negative resolution of Question 2 of MathOverflow 312270 via a self-similar degree-4 cardinal B-spline Legendrian pillow stack, Hopf-suspension Cantor iteration on R^9 -> R^{11}, smooth Morse-Sard front omission, and a self-contained Cech-de Rham Hopf invariant and mod-2 Whitehead crossing obstruction, together with the k >= 9 extension and n = 0 baseline, formalized in Lean 4 with companion AMS LaTeX paper (paper/mathoverflow_312270.tex, paper/mathoverflow_312270.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Contact geometry: approximation of Legendrian mappings"
+    contributors:
+      - name: "Piotr Hajlasz"
+        role: "problem-proposer"
+    id: "https://mathoverflow.net/questions/312270"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/312270"
+    relationship: "background"
+    note: "MathOverflow question 312270 (posed October 8, 2018 and edited March 9, 2019 by Piotr Hajlasz); Question 2 asks whether every C^1 contact map f : R^k -> R^{2n+1} (with respect to alpha = dz - sum_{i=1}^n y_i dx_i, without restriction on how large k is) can be approximated locally in the supremum norm by C^infty contact maps."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "C^1 mappings in R^5 with derivative of rank at most 3 cannot be uniformly approximated by C^2 mappings with derivative of rank at most 3"
+    authors:
+      - "P. Goldstein"
+      - "P. Hajlasz"
+    type: "paper"
+    location: "Journal of Mathematical Analysis and Applications 468 (2018), no. 2, 1108-1114 (doi:10.1016/j.jmaa.2018.08.060)"
+    relationship: "background"
+    note: "Motivating unconstrained low-rank C^1 non-approximation theorem preceding MathOverflow 312270, alongside Balogh-Hajlasz-Wildrick (2014, doi:10.1512/iumj.2014.63.5411), Hajlasz-Schikorra-Tyson (2014, doi:10.1007/s00039-014-0261-z), Wenger-Young (2014, doi:10.1007/s00039-014-0264-9), and Hajlasz (2018, doi:10.1090/proc/13811)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "On Polya frequency functions IV: The fundamental spline functions and their limits"
+    authors:
+      - "H. B. Curry"
+      - "I. J. Schoenberg"
+    type: "paper"
+    location: "Journal d'Analyse Mathematique 17 (1966), no. 1, 71-107 (doi:10.1007/BF02788653)"
+    relationship: "background"
+    note: "Classical cardinal B-spline background alongside Sard (1942, doi:10.1090/S0002-9904-1942-07811-6), Hopf (1935, doi:10.4064/fm-25-1-427-440), J. H. C. Whitehead (1947, doi:10.1073/pnas.33.5.117), and G. W. Whitehead (1950, doi:10.2307/1969506); all spline refinement identities, the smooth Morse-Sard omission theorem, and the Cech-de Rham Hopf and Whitehead obstruction are proved directly in Mathoverflow312270.lean."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing differential-geometric and differential-topological proof construction, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 6 hours end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from Question 2 of MathOverflow question 312270; formalized from first principles over Mathlib without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents designed the B-spline 1-jet pillow stack, Hopf-suspension Cantor construction, and self-contained Cech-de Rham mod-2 Whitehead obstruction, wrote Mathoverflow312270.lean, and prepared paper/mathoverflow_312270.tex."
+
+fidelity:
+  divergences: >-
+    None. The Heisenberg space R^{2n+1} is represented as (Fin n -> R) x
+    (Fin n -> R) x R with coordinates (x, y, z) and standard contact condition
+    dz(v) = sum_i y_i(p) dx_i(v) via Mathlib Frechet derivatives (fderiv R),
+    C^1 and C^infty regularity are expressed via ContDiff R 1 and ContDiffOn R
+    top, and local uniform approximation is expressed in the standard L^infty
+    product/Pi norm (equivalent to every norm on R^{2n+1}), matching Question 2
+    of MathOverflow 312270 verbatim with zero unformalized hypotheses.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and official comparator across all 3 exported theorems (zero sorry, zero decide tactic or native_decide, zero set_option or maxHeartbeats overrides, depending solely on propext, Classical.choice, and Quot.sound), independent numerical verification of all cardinal B-spline refinement, l^32 collar, and Cantor scaling inequalities, verbatim fidelity audit against MathOverflow 312270, and declaration-level alignment check against paper/mathoverflow_312270.tex."
+
+alignment:
+  namespace: "Mathoverflow312270"
+  statements:
+    - source: "Theorem 1.2 (paper/mathoverflow_312270.tex); negative resolution of MathOverflow 312270, Question 2 (n = 5, k = 9)"
+      lean: "Mathoverflow312270.mathoverflow_312270"
+      module: "Mathoverflow312270"
+      status: "proved"
+      note: "Constructs a globally C^1 contact mapping f : R^9 -> R^5 x R^5 x R (R^{11}) that is not locally uniformly approximable by C^infty contact mappings."
+    - source: "Corollary 1.3 (paper/mathoverflow_312270.tex); non-approximable C^1 contact mappings R^k -> R^{11} for all k >= 9"
+      lean: "Mathoverflow312270.exists_nonapproximable_contact_of_ge_nine"
+      module: "Mathoverflow312270"
+      status: "proved"
+      note: "Proves that for every integer k >= 9 there exists a globally C^1 contact mapping f : R^k -> R^5 x R^5 x R that is not locally uniformly approximable by C^infty contact mappings."
+    - source: "Proposition 1.4 (paper/mathoverflow_312270.tex); degenerate n = 0 affirmative baseline for all k >= 0"
+      lean: "Mathoverflow312270.locallySmoothContactApproximable_of_target_zero"
+      module: "Mathoverflow312270"
+      status: "proved"
+      note: "Proves that for every integer k >= 0 every globally C^1 contact mapping f : R^k -> R^0 x R^0 x R is constant and hence locally uniformly approximable by C^infty contact mappings."
